@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, X, ShoppingBag } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { useCart, formatPrice } from "@/lib/shop";
+import { HauteCart } from "@/components/haute-cart";
 
 export const Route = createFileRoute("/panier")({
   head: () => ({
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/panier")({
       { name: "description", content: "Consultez votre panier Houleye Beauty." },
     ],
   }),
-  component: PanierPage,
+  component: HauteCart,
 });
 
 function PanierPage() {

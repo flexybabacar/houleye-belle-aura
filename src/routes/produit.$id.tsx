@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Star, Heart, Truck, ShieldCheck, RotateCcw, Minus, Plus, Check } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { PRODUCTS, getProduct, formatPrice, useCart } from "@/lib/shop";
+import { HauteProduct } from "@/components/haute-product";
 
 export const Route = createFileRoute("/produit/$id")({
   head: ({ params }) => {
@@ -16,7 +17,10 @@ export const Route = createFileRoute("/produit/$id")({
       ],
     };
   },
-  component: ProduitPage,
+  component: () => {
+    const { id } = useParams({ from: "/produit/$id" });
+    return <HauteProduct id={id} />;
+  },
 });
 
 function ProduitPage() {

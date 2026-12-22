@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Package, Mail } from "lucide-react";
 import { z } from "zod";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { HauteSuccess } from "@/components/haute-success";
 
 export const Route = createFileRoute("/checkout-success")({
   validateSearch: z.object({ id: z.string().optional() }),
@@ -11,7 +12,10 @@ export const Route = createFileRoute("/checkout-success")({
       { name: "description", content: "Merci pour votre commande chez Houleye Beauty." },
     ],
   }),
-  component: SuccessPage,
+  component: () => {
+    const { id } = Route.useSearch();
+    return <HauteSuccess id={id} />;
+  },
 });
 
 function SuccessPage() {

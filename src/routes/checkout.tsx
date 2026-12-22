@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Lock, CreditCard, Smartphone, Wallet, Check } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { useCart, formatPrice } from "@/lib/shop";
+import { HauteCheckout } from "@/components/haute-checkout";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/checkout")({
       { name: "description", content: "Finalisez votre commande Houleye en toute sécurité." },
     ],
   }),
-  component: CheckoutPage,
+  component: HauteCheckout,
 });
 
 type PayMethod = "card" | "mobile" | "cod";

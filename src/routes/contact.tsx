@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Mail, Phone, MapPin, Clock, Check } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { HauteContact } from "@/components/haute-contact";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: "Nous écrire, nous appeler, nous rencontrer." },
     ],
   }),
-  component: ContactPage,
+  component: HauteContact,
 });
 
 function ContactPage() {

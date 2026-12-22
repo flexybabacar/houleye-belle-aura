@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { User, Package, Heart, MapPin, LogOut, Sparkles } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { HauteAccount } from "@/components/haute-account";
 
 export const Route = createFileRoute("/compte")({
   head: () => ({
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/compte")({
       { name: "description", content: "Accédez à votre espace Houleye : commandes, favoris, programme fidélité." },
     ],
   }),
-  component: ComptePage,
+  component: HauteAccount,
 });
 
 type Tab = "profil" | "commandes" | "favoris" | "adresses" | "fidelite";
@@ -142,6 +143,7 @@ function ComptePage() {
                 </div>
               </div>
             )}
+            {logged && <HauteAccount />}
           </section>
         </div>
       </main>

@@ -11,6 +11,7 @@ import p2 from "@/assets/p2.jpg";
 import p3 from "@/assets/p3.jpg";
 import p4 from "@/assets/p4.jpg";
 import { useCart } from "@/lib/shop";
+import { HauteBoutique } from "@/components/haute-boutique";
 
 export const Route = createFileRoute("/boutique")({
   head: () => ({
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/boutique")({
       { property: "og:description", content: "Sélection complète de soins, maquillage et parfums." },
     ],
   }),
-  component: Boutique,
+  component: HauteBoutique,
 });
 
 type Product = {
