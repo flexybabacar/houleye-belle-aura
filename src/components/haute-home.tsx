@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
-import hero from "@/assets/hero.jpg";
+import { ArrowDown, ArrowUpRight, Heart, Menu, Search, ShoppingBag, X, Pause, Play } from "lucide-react";
+import campaignStill from "@/assets/campaign-still.asset.json";
 import catVisage from "@/assets/cat-visage.jpg";
 import catMakeup from "@/assets/cat-makeup.jpg";
 import catParfum from "@/assets/cat-parfum.jpg";
@@ -27,42 +27,37 @@ const products = [
 
 export function HauteHome() {
   const [menu, setMenu] = useState(false);
-  const [intro, setIntro] = useState(true);
-  const [heroSlide, setHeroSlide] = useState(0);
-  const heroRef = useRef<HTMLElement>(null);
-  const heroSlides = [hero, catVisage, p1, catParfum];
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoEnabled, setVideoEnabled] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntro(false), 2600);
-    const slideTimer = window.setInterval(() => setHeroSlide((current) => (current + 1) % 4), 5200);
-    const handleMove = (event: PointerEvent) => {
-      if (!heroRef.current) return;
-      const rect = heroRef.current.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      heroRef.current.style.setProperty("--hero-x", `${x * 18}px`);
-      heroRef.current.style.setProperty("--hero-y", `${y * 12}px`);
-      heroRef.current.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
-      heroRef.current.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
-    };
-    window.addEventListener("pointermove", handleMove);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setVideoEnabled(!motion.matches);
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    return () => motion.removeEventListener("change", updateMotion);
+  }, []);
+
+  const toggleVideo = () => {
+    if (!videoEnabled) { setVideoEnabled(true); return; }
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) video.play().catch(() => setPlaying(false));
+    else video.pause();
+  };
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("is-visible")),
       { threshold: 0.12 },
     );
     document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
-    return () => { window.clearTimeout(timer); window.clearInterval(slideTimer); window.removeEventListener("pointermove", handleMove); observer.disconnect(); };
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <main className="haute-home">
-      {intro && (
-        <div className="haute-intro" aria-hidden="true">
-          <div className="haute-intro-word"><span>H</span><span>O</span><span>U</span><span>L</span><span>E</span><span>Y</span><span>E</span></div>
-          <div className="haute-intro-line"><i /></div>
-        </div>
-      )}
-
+    <main className="haute-home campaign-home">
       <header className="haute-header">
         <button className="haute-menu-button" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><Menu /><span>Menu</span></button>
         <Link to="/" className="haute-logo">HOULEYE<span>BEAUTY MAISON</span></Link>
@@ -86,35 +81,30 @@ export function HauteHome() {
         </div>
       )}
 
-      <section ref={heroRef} className="haute-hero">
-        <div className="haute-hero-media">
-          {heroSlides.map((slide, index) => (
-            <img
-              key={slide}
-              src={slide}
-              alt={index === 0 ? "Collection beauté Houleye" : "Univers beauté Houleye"}
-              className={`haute-hero-slide ${heroSlide === index ? "active" : ""}`}
-            />
-          ))}
-          <div className="haute-hero-grain" />
-          <div className="haute-hero-aura" />
-          <div className="haute-hero-light" />
+      <section className="campaign-hero" aria-label="La collection Houleye">
+        <div className="campaign-media">
+          <img src={campaignStill.url} alt="Flacons dorés et soins sur un socle de pierre, entre soie et reflets d’eau" width={1792} height={1008} fetchPriority="high" />
+          {videoEnabled && (
+            <video ref={videoRef} className="campaign-video" autoPlay muted loop playsInline preload="metadata" poster={campaignStill.url}
+              onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setVideoEnabled(false); }} aria-hidden="true">
+              <source src="/campaign-loop.mp4" type="video/mp4" />
+            </video>
+          )}
         </div>
-        <div className="haute-hero-content">
-          <p className="haute-kicker">Collection 2026 · Dakar</p>
-          <h1><span>Le rituel</span><em>de votre éclat</em></h1>
-          <p>Des soins d'exception, choisis pour révéler une beauté libre, lumineuse et profondément singulière.</p>
-          <div className="haute-actions">
-            <Link to="/boutique" className="haute-pill">Découvrir la collection <ArrowUpRight /></Link>
-            <a href="#univers" className="haute-text-link">Explorer l'univers <ArrowDown /></a>
+        <div className="campaign-shade" />
+        <div className="campaign-content">
+          <p className="campaign-kicker"><span /> HOULEYE · BEAUTY MAISON</p>
+          <h1>Votre beauté.<br /><em>Une signature.</em></h1>
+          <p className="campaign-description">L’art du soin. Le pouvoir de l’éclat.<br />Découvrez une beauté qui n’appartient qu’à vous.</p>
+          <div className="campaign-actions">
+            <Link to="/boutique" className="campaign-cta">Découvrir la collection <ArrowUpRight /></Link>
+            <a href="#univers" className="campaign-explore">Explorer l’univers <ArrowDown /></a>
           </div>
         </div>
-        <div className="haute-hero-index"><span>{String(heroSlide + 1).padStart(2, "0")}</span><i /><span>04</span></div>
-        <div className="haute-hero-dots" aria-label="Sélectionner une image">
-          {heroSlides.map((slide, index) => (
-            <button key={slide} type="button" aria-label={`Voir l'image ${index + 1}`} className={heroSlide === index ? "active" : ""} onClick={() => setHeroSlide(index)} />
-          ))}
-        </div>
+        <div className="campaign-footnote"><span>SOINS · MAQUILLAGE · PARFUMS</span><span>LA BEAUTÉ, AUTREMENT.</span></div>
+        <button type="button" className="campaign-play" onClick={toggleVideo} aria-label={playing ? "Mettre la vidéo en pause" : "Lire la vidéo"}>
+          {playing ? <Pause /> : <Play />}<span>{playing ? "Pause" : "Lecture"}</span>
+        </button>
       </section>
 
       <div className="haute-marquee"><div>SOINS D'EXCEPTION · MAQUILLAGE · PARFUMS · BEAUTÉ AUTHENTIQUE · LIVRAISON À DAKAR & À L'INTERNATIONAL · </div></div>

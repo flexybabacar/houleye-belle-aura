@@ -169,3 +169,66 @@
 
 
 
+/* Cinematic Houleye campaign: independent of the legacy hero rules. */
+:root {
+  --campaign-background: oklch(0.15 0.015 65);
+  --campaign-foreground: oklch(0.98 0.012 80);
+  --campaign-gold: oklch(0.83 0.085 78);
+  --campaign-shadow: oklch(0.08 0.012 65);
+}
+.campaign-home .haute-header { opacity:1; animation:none; color:var(--campaign-foreground); border-color:color-mix(in oklab,var(--campaign-foreground) 18%,transparent); height:88px; padding-inline:4.5vw; }
+.campaign-home .haute-header button,.campaign-home .haute-header a { min-height:44px; }
+.campaign-home .haute-header .haute-logo { display:flex; flex-direction:column; justify-content:center; }
+.campaign-hero { position:relative; isolation:isolate; min-height:760px; height:100svh; max-height:1100px; overflow:hidden; color:var(--campaign-foreground); background:var(--campaign-background); }
+.campaign-media,.campaign-shade { position:absolute; inset:0; pointer-events:none; }
+.campaign-media img,.campaign-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% center; }
+.campaign-shade { background:linear-gradient(90deg,color-mix(in oklab,var(--campaign-shadow) 50%,transparent) 0%,transparent 75%),linear-gradient(0deg,color-mix(in oklab,var(--campaign-shadow) 80%,transparent),transparent 35%,transparent 80%,color-mix(in oklab,var(--campaign-shadow) 30%,transparent)); }
+.campaign-content { position:relative; z-index:2; padding:0 0 0 7vw; top:50%; transform:translateY(-42%); width:63%; max-width:950px; }
+.campaign-kicker { display:flex; align-items:center; gap:12px; margin-bottom:32px; font-size:10px; font-weight:400; letter-spacing:.32em; color:var(--campaign-gold); }
+.campaign-kicker>span { width:30px; height:1px; background:currentColor; }
+.campaign-content h1 { font-size:clamp(5rem,7.9vw,9.5rem); line-height:.97; font-weight:400; letter-spacing:-.035em; margin:0 0 30px; }
+.campaign-content h1 em { color:var(--campaign-gold); font-weight:400; white-space:nowrap; }
+.campaign-description { font-size:14px; line-height:1.9; letter-spacing:.015em; color:color-mix(in oklab,var(--campaign-foreground) 85%,transparent); margin-bottom:34px; }
+.campaign-actions { display:flex; gap:26px; align-items:center; flex-wrap:wrap; }
+.campaign-home .campaign-cta { display:inline-flex; align-items:center; justify-content:space-between; gap:28px; min-height:58px; padding:0 24px; background:var(--campaign-foreground); color:var(--campaign-background); border:1px solid var(--campaign-foreground); font-size:10px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; transition:background .25s,transform .25s; }
+.campaign-cta svg { width:18px; height:18px; }
+.campaign-home .campaign-cta:hover { background:var(--campaign-gold); border-color:var(--campaign-gold); transform:translateY(-2px); }
+.campaign-explore { display:inline-flex; gap:12px; align-items:center; min-height:48px; font-size:9px; letter-spacing:.13em; text-transform:uppercase; }
+.campaign-explore svg { width:16px; height:16px; }
+.campaign-footnote { position:absolute; bottom:36px; left:7vw; right:7vw; display:flex; justify-content:space-between; padding-top:20px; border-top:1px solid color-mix(in oklab,var(--campaign-foreground) 25%,transparent); font-size:9px; letter-spacing:.24em; padding-right:140px; }
+.campaign-play { position:absolute; z-index:3; right:7vw; bottom:20px; display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; border:1px solid color-mix(in oklab,var(--campaign-foreground) 30%,transparent); background:color-mix(in oklab,var(--campaign-background) 65%,transparent); border-radius:99px; font-size:10px; letter-spacing:.08em; cursor:pointer; }
+.campaign-play svg { width:14px; height:14px; }
+.campaign-home .campaign-hero a:focus-visible,.campaign-play:focus-visible { outline:2px solid var(--campaign-gold); outline-offset:5px; }
+@media (prefers-reduced-motion:no-preference) {
+  .campaign-kicker,.campaign-description,.campaign-actions { animation:campaignEnter .85s cubic-bezier(.16,1,.3,1) both; }
+  .campaign-description { animation-delay:.18s; }.campaign-actions { animation-delay:.3s; }
+  .campaign-content h1 { animation:campaignEnter 1.1s cubic-bezier(.16,1,.3,1) .08s both; }
+}
+@keyframes campaignEnter { from { opacity:0; translate:0 22px; } to { opacity:1; translate:0 0; } }
+@media (min-width:1600px) { .campaign-content { width:60%; } }
+@media (max-width:1024px) {
+  .campaign-content { width:76%; padding-left:5vw; }
+  .campaign-content h1 { font-size:clamp(4.5rem,9vw,7rem); }
+  .campaign-shade { background:linear-gradient(90deg,color-mix(in oklab,var(--campaign-shadow) 78%,transparent),transparent 95%),linear-gradient(0deg,var(--campaign-background),transparent 50%); }
+  .campaign-footnote { left:5vw; right:5vw; }.campaign-play { right:5vw; }
+}
+@media (max-width:640px) {
+  .campaign-home .haute-header { height:68px!important; padding-inline:20px!important; }
+  .campaign-hero { height:100svh; min-height:760px; max-height:980px; }
+  .campaign-media { bottom:auto; height:58%; }
+  .campaign-media img,.campaign-video { object-position:79% center; }
+  .campaign-shade { background:linear-gradient(0deg,var(--campaign-background) 0%,var(--campaign-background) 34%,color-mix(in oklab,var(--campaign-background) 90%,transparent) 42%,transparent 65%,color-mix(in oklab,var(--campaign-shadow) 15%,transparent) 90%); }
+  .campaign-content { position:absolute; top:auto; bottom:104px; left:24px; right:24px; padding:0; width:auto; transform:none; }
+  .campaign-kicker { font-size:8px; letter-spacing:.2em; margin-bottom:18px; gap:10px; }
+  .campaign-kicker>span { width:22px; }
+  .campaign-content h1 { font-size:clamp(3.05rem,12vw,4.6rem); line-height:1.02; margin-bottom:20px; }
+  .campaign-description { font-size:12px; line-height:1.8; margin-bottom:24px; }
+  .campaign-actions { flex-direction:column; align-items:flex-start; gap:8px; }
+  .campaign-home .campaign-cta { min-height:54px; width:100%; padding-inline:20px; font-size:9px; }
+  .campaign-explore { min-height:44px; font-size:8px; }
+  .campaign-footnote { left:24px; right:24px; bottom:30px; padding-top:20px; padding-right:100px; font-size:7px; letter-spacing:.16em; }
+  .campaign-footnote span:last-child { display:none; }
+  .campaign-play { right:24px; bottom:16px; min-height:44px; font-size:9px; padding-inline:12px; }
+}
+@media (max-width:360px) { .campaign-content { left:20px; right:20px; }.campaign-content h1 { font-size:2.8rem; }.campaign-kicker { font-size:7px; } }
+@media (max-height:600px) and (min-width:641px) { .campaign-hero { min-height:650px; } }

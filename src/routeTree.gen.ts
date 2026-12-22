@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PanierRouteImport } from './routes/panier'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CompteRouteImport } from './routes/compte'
+import { Route as CheckoutSuccessRouteImport } from './routes/checkout-success'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as BoutiqueRouteImport } from './routes/boutique'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
-import { Route as CheckoutSuccessRouteImport } from './routes/checkout-success'
+import { Route as ApiPaytechIpnRouteImport } from './routes/api/paytech-ipn'
+import { Route as ApiPaytechRouteImport } from './routes/api/paytech'
 
 const PanierRoute = PanierRouteImport.update({
   id: '/panier',
@@ -32,6 +34,11 @@ const ContactRoute = ContactRouteImport.update({
 const CompteRoute = CompteRouteImport.update({
   id: '/compte',
   path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
+  id: '/checkout-success',
+  path: '/checkout-success',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -59,9 +66,14 @@ const ProduitIdRoute = ProduitIdRouteImport.update({
   path: '/produit/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
-  id: '/checkout-success',
-  path: '/checkout-success',
+const ApiPaytechIpnRoute = ApiPaytechIpnRouteImport.update({
+  id: '/api/paytech-ipn',
+  path: '/api/paytech-ipn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaytechRoute = ApiPaytechRouteImport.update({
+  id: '/api/paytech',
+  path: '/api/paytech',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -70,10 +82,12 @@ export interface FileRoutesByFullPath {
   '/a-propos': typeof AProposRoute
   '/boutique': typeof BoutiqueRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout-success': typeof CheckoutSuccessRoute
   '/compte': typeof CompteRoute
   '/contact': typeof ContactRoute
   '/panier': typeof PanierRoute
-  '/checkout-success': typeof CheckoutSuccessRoute
+  '/api/paytech': typeof ApiPaytechRoute
+  '/api/paytech-ipn': typeof ApiPaytechIpnRoute
   '/produit/$id': typeof ProduitIdRoute
 }
 export interface FileRoutesByTo {
@@ -81,10 +95,12 @@ export interface FileRoutesByTo {
   '/a-propos': typeof AProposRoute
   '/boutique': typeof BoutiqueRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout-success': typeof CheckoutSuccessRoute
   '/compte': typeof CompteRoute
   '/contact': typeof ContactRoute
   '/panier': typeof PanierRoute
-  '/checkout-success': typeof CheckoutSuccessRoute
+  '/api/paytech': typeof ApiPaytechRoute
+  '/api/paytech-ipn': typeof ApiPaytechIpnRoute
   '/produit/$id': typeof ProduitIdRoute
 }
 export interface FileRoutesById {
@@ -93,10 +109,12 @@ export interface FileRoutesById {
   '/a-propos': typeof AProposRoute
   '/boutique': typeof BoutiqueRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout-success': typeof CheckoutSuccessRoute
   '/compte': typeof CompteRoute
   '/contact': typeof ContactRoute
   '/panier': typeof PanierRoute
-  '/checkout-success': typeof CheckoutSuccessRoute
+  '/api/paytech': typeof ApiPaytechRoute
+  '/api/paytech-ipn': typeof ApiPaytechIpnRoute
   '/produit/$id': typeof ProduitIdRoute
 }
 export interface FileRouteTypes {
@@ -106,10 +124,12 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/boutique'
     | '/checkout'
+    | '/checkout-success'
     | '/compte'
     | '/contact'
     | '/panier'
-    | '/checkout-success'
+    | '/api/paytech'
+    | '/api/paytech-ipn'
     | '/produit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -117,10 +137,12 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/boutique'
     | '/checkout'
+    | '/checkout-success'
     | '/compte'
     | '/contact'
     | '/panier'
-    | '/checkout-success'
+    | '/api/paytech'
+    | '/api/paytech-ipn'
     | '/produit/$id'
   id:
     | '__root__'
@@ -128,22 +150,26 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/boutique'
     | '/checkout'
+    | '/checkout-success'
     | '/compte'
     | '/contact'
     | '/panier'
-    | '/checkout-success'
+    | '/api/paytech'
+    | '/api/paytech-ipn'
     | '/produit/$id'
   fileRoutesById: FileRoutesById
-
+}
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
   BoutiqueRoute: typeof BoutiqueRoute
   CheckoutRoute: typeof CheckoutRoute
+  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   CompteRoute: typeof CompteRoute
   ContactRoute: typeof ContactRoute
   PanierRoute: typeof PanierRoute
-  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
+  ApiPaytechRoute: typeof ApiPaytechRoute
+  ApiPaytechIpnRoute: typeof ApiPaytechIpnRoute
   ProduitIdRoute: typeof ProduitIdRoute
 }
 
@@ -168,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/compte'
       fullPath: '/compte'
       preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-success': {
+      id: '/checkout-success'
+      path: '/checkout-success'
+      fullPath: '/checkout-success'
+      preLoaderRoute: typeof CheckoutSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -205,11 +238,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProduitIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/checkout-success': {
-      id: '/checkout-success'
-      path: '/checkout-success'
-      fullPath: '/checkout-success'
-      preLoaderRoute: typeof CheckoutSuccessRouteImport
+    '/api/paytech-ipn': {
+      id: '/api/paytech-ipn'
+      path: '/api/paytech-ipn'
+      fullPath: '/api/paytech-ipn'
+      preLoaderRoute: typeof ApiPaytechIpnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/paytech': {
+      id: '/api/paytech'
+      path: '/api/paytech'
+      fullPath: '/api/paytech'
+      preLoaderRoute: typeof ApiPaytechRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -220,12 +260,24 @@ const rootRouteChildren: RootRouteChildren = {
   AProposRoute: AProposRoute,
   BoutiqueRoute: BoutiqueRoute,
   CheckoutRoute: CheckoutRoute,
+  CheckoutSuccessRoute: CheckoutSuccessRoute,
   CompteRoute: CompteRoute,
   ContactRoute: ContactRoute,
   PanierRoute: PanierRoute,
-  CheckoutSuccessRoute: CheckoutSuccessRoute,
+  ApiPaytechRoute: ApiPaytechRoute,
+  ApiPaytechIpnRoute: ApiPaytechIpnRoute,
   ProduitIdRoute: ProduitIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -56,6 +56,7 @@ const CATEGORIES = ["Soins du visage", "Maquillage", "Parfums", "Soins du corps"
 const BRANDS = ["Houleye Signature", "Houleye", "Maison Houleye"];
 
 function Boutique() {
+  const { count } = useCart();
   const [open, setOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
