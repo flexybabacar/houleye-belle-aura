@@ -17,7 +17,7 @@ export function HauteCart() {
         <Link to="/" className="cart-logo">HOULEYE<span>BEAUTY MAISON</span></Link>
         <Link to="/boutique" className="cart-close" aria-label="Continuer mes achats"><X /></Link>
       </header>
-      {menu && <div className="cart-menu"><button onClick={() => setMenu(false)} aria-label="Fermer"><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/a-propos">La maison</Link><Link to="/contact">Contact</Link></nav></div>}
+      {menu && <div className="cart-menu"><button onClick={() => setMenu(false)} aria-label="Fermer"><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/a-propos">La maison</Link><Link to="/contact">Contact</Link><Link to="/compte">Mon compte</Link><Link to="/panier">Mon panier</Link></nav></div>}
 
       <section className="cart-hero"><Link to="/boutique" className="cart-back"><ArrowLeft /> Continuer mes achats</Link><p>Votre sélection</p><h1>Mon <em>panier</em></h1><b>{String(detailed.length).padStart(2, "0")}</b></section>
 

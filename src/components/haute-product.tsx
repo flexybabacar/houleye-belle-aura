@@ -25,7 +25,7 @@ export function HauteProduct({ id }: { id: string }) {
         <Link to="/panier" className="product-bag" aria-label="Panier"><ShoppingBag />{count > 0 && <b>{count}</b>}</Link>
       </header>
 
-      {menu && <div className="product-menu"><button onClick={() => setMenu(false)} aria-label="Fermer"><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/a-propos">La maison</Link><Link to="/contact">Contact</Link></nav></div>}
+      {menu && <div className="product-menu"><button onClick={() => setMenu(false)} aria-label="Fermer"><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/a-propos">La maison</Link><Link to="/contact">Contact</Link><Link to="/compte">Mon compte</Link><Link to="/panier">Mon panier</Link></nav></div>}
 
       <section className="product-main">
         <div className="product-gallery">

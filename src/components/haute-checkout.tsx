@@ -65,7 +65,7 @@ export function HauteCheckout() {
   return (
     <main className="haute-checkout">
       <header className="checkout-header"><button onClick={() => setMenu(true)} aria-label="Menu"><Menu /><span>Menu</span></button><Link to="/" className="checkout-logo">HOULEYE<span>BEAUTY MAISON</span></Link><Link to="/panier" className="checkout-back"><ArrowLeft /> Panier</Link></header>
-      {menu && <div className="checkout-menu"><button onClick={() => setMenu(false)}><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/panier">Panier</Link><Link to="/contact">Contact</Link></nav></div>}
+      {menu && <div className="checkout-menu"><button onClick={() => setMenu(false)}><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/panier">Panier</Link><Link to="/contact">Contact</Link><Link to="/a-propos">La maison</Link><Link to="/compte">Mon compte</Link></nav></div>}
 
       <section className="checkout-top"><p>Paiement sécurisé</p><h1>Finaliser<br /><em>ma commande</em></h1><div className="checkout-steps">{["Informations", "Livraison", "Paiement"].map((label, index) => <div key={label} className={step >= index + 1 ? "active" : ""}><span>{step > index + 1 ? <Check /> : index + 1}</span><b>{label}</b></div>)}</div></section>
 

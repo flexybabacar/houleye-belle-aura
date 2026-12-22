@@ -77,6 +77,8 @@ export function HauteHome() {
             <a href="#univers" onClick={() => setMenu(false)}>L'univers</a>
             <Link to="/a-propos" onClick={() => setMenu(false)}>La maison</Link>
             <Link to="/contact" onClick={() => setMenu(false)}>Contact</Link>
+            <Link to="/compte" onClick={() => setMenu(false)}>Mon compte</Link>
+            <Link to="/panier" onClick={() => setMenu(false)}>Mon panier</Link>
           </nav>
         </div>
       )}
