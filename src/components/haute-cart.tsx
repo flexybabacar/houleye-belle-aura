@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus, X } from "lucide-react";
 import { formatPrice, useCart } from "@/lib/shop";
-import { SHADES, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SHADES } from "@/lib/shades";
 
 const FREE_SHIPPING = 50000;
 

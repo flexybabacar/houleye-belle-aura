@@ -18,6 +18,7 @@ import { Route as BoutiqueRouteImport } from './routes/boutique'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProduitIdRouteImport } from './routes/produit.$id'
+import { Route as NuanceNomRouteImport } from './routes/nuance.$nom'
 import { Route as ApiPaytechIpnRouteImport } from './routes/api/paytech-ipn'
 import { Route as ApiPaytechRouteImport } from './routes/api/paytech'
 
@@ -66,6 +67,11 @@ const ProduitIdRoute = ProduitIdRouteImport.update({
   path: '/produit/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NuanceNomRoute = NuanceNomRouteImport.update({
+  id: '/nuance/$nom',
+  path: '/nuance/$nom',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPaytechIpnRoute = ApiPaytechIpnRouteImport.update({
   id: '/api/paytech-ipn',
   path: '/api/paytech-ipn',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/panier': typeof PanierRoute
   '/api/paytech': typeof ApiPaytechRoute
   '/api/paytech-ipn': typeof ApiPaytechIpnRoute
+  '/nuance/$nom': typeof NuanceNomRoute
   '/produit/$id': typeof ProduitIdRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/panier': typeof PanierRoute
   '/api/paytech': typeof ApiPaytechRoute
   '/api/paytech-ipn': typeof ApiPaytechIpnRoute
+  '/nuance/$nom': typeof NuanceNomRoute
   '/produit/$id': typeof ProduitIdRoute
 }
 export interface FileRoutesById {
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/panier': typeof PanierRoute
   '/api/paytech': typeof ApiPaytechRoute
   '/api/paytech-ipn': typeof ApiPaytechIpnRoute
+  '/nuance/$nom': typeof NuanceNomRoute
   '/produit/$id': typeof ProduitIdRoute
 }
 export interface FileRouteTypes {
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/panier'
     | '/api/paytech'
     | '/api/paytech-ipn'
+    | '/nuance/$nom'
     | '/produit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/panier'
     | '/api/paytech'
     | '/api/paytech-ipn'
+    | '/nuance/$nom'
     | '/produit/$id'
   id:
     | '__root__'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/panier'
     | '/api/paytech'
     | '/api/paytech-ipn'
+    | '/nuance/$nom'
     | '/produit/$id'
   fileRoutesById: FileRoutesById
 }
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   PanierRoute: typeof PanierRoute
   ApiPaytechRoute: typeof ApiPaytechRoute
   ApiPaytechIpnRoute: typeof ApiPaytechIpnRoute
+  NuanceNomRoute: typeof NuanceNomRoute
   ProduitIdRoute: typeof ProduitIdRoute
 }
 
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProduitIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nuance/$nom': {
+      id: '/nuance/$nom'
+      path: '/nuance/$nom'
+      fullPath: '/nuance/$nom'
+      preLoaderRoute: typeof NuanceNomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/paytech-ipn': {
       id: '/api/paytech-ipn'
       path: '/api/paytech-ipn'
@@ -266,6 +286,7 @@ const rootRouteChildren: RootRouteChildren = {
   PanierRoute: PanierRoute,
   ApiPaytechRoute: ApiPaytechRoute,
   ApiPaytechIpnRoute: ApiPaytechIpnRoute,
+  NuanceNomRoute: NuanceNomRoute,
   ProduitIdRoute: ProduitIdRoute,
 }
 export const routeTree = rootRouteImport

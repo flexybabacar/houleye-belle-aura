@@ -2,19 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/lib/shop";
+import { SHADES } from "@/lib/shades";
 import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/contact";
-
-/** Carnations, de la plus claire à la plus profonde : la signature visuelle de la maison. */
-export const SHADES = [
-  "#F3D9C6",
-  "#E6BC9C",
-  "#D19E78",
-  "#B47F57",
-  "#966341",
-  "#784B2E",
-  "#5B3620",
-  "#422616",
-];
 
 export function ShadeRibbon({ className = "" }: { className?: string }) {
   return (

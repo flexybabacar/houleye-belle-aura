@@ -11,7 +11,8 @@ import catCheveux from "@/assets/cat-cheveux.jpg";
 import hero from "@/assets/hero.jpg";
 import { PRODUCTS, formatPrice, getProduct, useCart } from "@/lib/shop";
 import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
-import { SHADES, ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SHADES, SHADE_NAMES as shadeNames, SHADE_SLUGS } from "@/lib/shades";
 
 const universes = [
   {
@@ -51,8 +52,6 @@ const ritual = [
 ].map((item) => ({ ...item, product: getProduct(item.id)! }));
 const ritualTotal = ritual.reduce((sum, item) => sum + item.product.price, 0);
 
-const shadeNames = ["Perle", "Sable", "Miel", "Ambre", "Cannelle", "Cacao", "Moka", "Ébène"];
-
 const shelf = PRODUCTS.filter((product) => product.tag && product.id !== featured.id);
 
 const faq = [
@@ -82,7 +81,10 @@ export function HauteHome() {
   const [flash, setFlash] = useState<string | null>(null);
   const [shade, setShade] = useState<number | null>(null);
   const [liked, setLiked] = useState<string[]>([]);
+  const [origin, setOrigin] = useState("");
   const { add } = useCart();
+
+  useEffect(() => setOrigin(window.location.origin), []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -124,7 +126,7 @@ export function HauteHome() {
   const shadeMessage =
     shade === null
       ? "Bonjour Houleye, j'aimerais un conseil de teinte."
-      : `Bonjour Houleye, ma carnation est proche de la nuance ${shadeNames[shade]} (${shade + 1} sur 8) de votre nuancier. Quels produits me conseillez-vous ?`;
+      : `Bonjour Houleye, ma carnation est proche de la nuance ${shadeNames[shade]} (${shade + 1} sur 8) de votre nuancier. Quels produits me conseillez-vous ?\n\n${origin}/nuance/${SHADE_SLUGS[shade]}`;
 
   return (
     <div className="page home">

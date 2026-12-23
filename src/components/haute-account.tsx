@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Heart, LogOut, Package, Sparkles, User } from "lucide-react";
-import { SHADES, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SHADES } from "@/lib/shades";
 
 type Tab = "profil" | "commandes" | "favoris" | "fidelite";
 
