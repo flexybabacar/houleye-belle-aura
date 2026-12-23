@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight, Heart, Menu, Search, ShoppingBag, X, Pause, Play } from "lucide-react";
 import campaignStill from "@/assets/campaign-still.asset.json";
+import campaignFilm from "@/assets/houleye-film.mp4.asset.json";
 import catVisage from "@/assets/cat-visage.jpg";
 import catMakeup from "@/assets/cat-makeup.jpg";
 import catParfum from "@/assets/cat-parfum.jpg";
@@ -33,7 +34,10 @@ export function HauteHome() {
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setVideoEnabled(!motion.matches);
+    const updateMotion = () => {
+      setVideoEnabled(!motion.matches);
+      if (motion.matches) setPlaying(false);
+    };
     updateMotion();
     motion.addEventListener("change", updateMotion);
     return () => motion.removeEventListener("change", updateMotion);
@@ -89,7 +93,7 @@ export function HauteHome() {
           {videoEnabled && (
             <video ref={videoRef} className="campaign-video" autoPlay muted loop playsInline preload="metadata" poster={campaignStill.url}
               onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setVideoEnabled(false); }} aria-hidden="true">
-              <source src="/campaign-loop.mp4" type="video/mp4" />
+              <source src={campaignFilm.url} type="video/mp4" />
             </video>
           )}
         </div>

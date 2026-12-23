@@ -182,7 +182,7 @@
 .campaign-hero { position:relative; isolation:isolate; min-height:760px; height:100svh; max-height:1100px; overflow:hidden; color:var(--campaign-foreground); background:var(--campaign-background); }
 .campaign-media,.campaign-shade { position:absolute; inset:0; pointer-events:none; }
 .campaign-media img,.campaign-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% center; }
-.campaign-shade { background:linear-gradient(120deg,#dcd2c2,#f2ede4)}.campaign-content { position:relative; z-index:2; padding:0 0 0 7vw; top:50%; transform:translateY(-42%); width:63%; max-width:950px; }
+.campaign-shade { background:linear-gradient(90deg,color-mix(in oklab,var(--campaign-shadow) 82%,transparent),color-mix(in oklab,var(--campaign-shadow) 38%,transparent) 50%,transparent 85%),linear-gradient(0deg,color-mix(in oklab,var(--campaign-background) 85%,transparent),transparent 35%); }.campaign-content { position:relative; z-index:2; padding:0 0 0 7vw; top:50%; transform:translateY(-42%); width:63%; max-width:950px; }
 .campaign-kicker { display:flex; align-items:center; gap:12px; margin-bottom:32px; font-size:10px; font-weight:400; letter-spacing:.32em; color:var(--campaign-gold); }
 .campaign-kicker>span { width:30px; height:1px; background:currentColor; }
 .campaign-content h1 { font-size:clamp(5rem,7.9vw,9.5rem); line-height:.97; font-weight:400; letter-spacing:-.035em; margin:0 0 30px; }

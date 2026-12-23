@@ -1,4 +1,4 @@
 # Travail en cours
-- [ ] Recomposer l'ouverture avec une vidéo cinématographique en boucle et une image de secours et des textes contrastés.
-- [ ] Vérifier l'affichage et les commandes sur ordinateur, tablette et téléphone.
-- [ ] Appliquer et vérifier la mise à jour de sécurité requise.
+- [x] Recomposer l'ouverture avec une vidéo cinématographique en boucle, une image de secours et des textes contrastés.
+- [x] Vérifier l'affichage et les commandes sur ordinateur, tablette et téléphone.
+- [x] Appliquer et vérifier la mise à jour de sécurité requise.
