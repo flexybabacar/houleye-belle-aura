@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Pause, Play, ShoppingBag } from "lucide-react";
+import { Check, Heart, MessageCircle, Pause, Play, Plus, ShoppingBag } from "lucide-react";
 import campaignStill from "@/assets/campaign-still.asset.json";
 import campaignFilm from "@/assets/houleye-film.mp4.asset.json";
 import catVisage from "@/assets/cat-visage.jpg";
@@ -10,7 +10,8 @@ import catCorps from "@/assets/cat-corps.jpg";
 import catCheveux from "@/assets/cat-cheveux.jpg";
 import hero from "@/assets/hero.jpg";
 import { PRODUCTS, formatPrice, getProduct, useCart } from "@/lib/shop";
-import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
+import { SHADES, ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 const universes = [
   {
@@ -38,11 +39,49 @@ const universes = [
 const featured = getProduct("1")!;
 const companions = ["2", "3", "8"].map((id) => getProduct(id)!);
 
+const ritual = [
+  {
+    id: "9",
+    step: "Préparer",
+    use: "Dix minutes de masque pour réhydrater la peau après la journée.",
+  },
+  { id: "1", step: "Traiter", use: "Trois gouttes de sérum, pressées du bout des doigts." },
+  { id: "4", step: "Nourrir", use: "La crème de nuit, en mouvements remontants." },
+  { id: "5", step: "Sublimer", use: "Quelques gouttes d’huile sur le corps encore humide." },
+].map((item) => ({ ...item, product: getProduct(item.id)! }));
+const ritualTotal = ritual.reduce((sum, item) => sum + item.product.price, 0);
+
+const shadeNames = ["Perle", "Sable", "Miel", "Ambre", "Cannelle", "Cacao", "Moka", "Ébène"];
+
+const shelf = PRODUCTS.filter((product) => product.tag && product.id !== featured.id);
+
+const faq = [
+  [
+    "Combien coûte la livraison ?",
+    "3 500 FCFA, et offerte dès 50 000 FCFA d’achat. À Dakar, votre commande arrive sous 48 h ; ailleurs au Sénégal, sous 3 à 5 jours ouvrés.",
+  ],
+  [
+    "Comment payer avec Wave ?",
+    "À l’étape paiement, choisissez « Wave / PayTech ». Vous êtes redirigée vers une page sécurisée pour valider le paiement depuis votre téléphone.",
+  ],
+  ["Puis-je payer à la livraison ?", "Oui, en espèces, pour toute commande livrée à Dakar."],
+  [
+    "Puis-je retourner un produit ?",
+    "Oui, sous 30 jours, tant que le produit n’a pas été ouvert. Écrivez-nous pour organiser le retour.",
+  ],
+  [
+    "Comment choisir ma teinte ?",
+    "Utilisez le nuancier ci-dessus, ou envoyez-nous une photo prise à la lumière du jour sur WhatsApp : nous vous répondons sous 24 h.",
+  ],
+];
+
 export function HauteHome() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [added, setAdded] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [shade, setShade] = useState<number | null>(null);
+  const [liked, setLiked] = useState<string[]>([]);
   const { add } = useCart();
 
   useEffect(() => {
@@ -67,11 +106,25 @@ export function HauteHome() {
     else video.pause();
   };
 
-  const addFeatured = () => {
-    add(featured.id);
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 2000);
+  const confirm = (key: string) => {
+    setFlash(key);
+    window.setTimeout(() => setFlash((current) => (current === key ? null : current)), 2000);
   };
+
+  const addOne = (id: string) => {
+    add(id);
+    confirm(id);
+  };
+
+  const addRitual = () => {
+    ritual.forEach((item) => add(item.product.id));
+    confirm("ritual");
+  };
+
+  const shadeMessage =
+    shade === null
+      ? "Bonjour Houleye, j'aimerais un conseil de teinte."
+      : `Bonjour Houleye, ma carnation est proche de la nuance ${shadeNames[shade]} (${shade + 1} sur 8) de votre nuancier. Quels produits me conseillez-vous ?`;
 
   return (
     <div className="page home">
@@ -143,6 +196,17 @@ export function HauteHome() {
 
         <ShadeRibbon className="is-tall" />
 
+        <ul className="home-strip" aria-label="Nos services en bref">
+          <li>Livraison offerte dès 50 000 FCFA</li>
+          <li>Wave, carte ou espèces</li>
+          <li>
+            Conseil au{" "}
+            <a href={whatsappLink()} target="_blank" rel="noreferrer">
+              {PHONE_DISPLAY}
+            </a>
+          </li>
+        </ul>
+
         <section className="universes" id="univers" aria-labelledby="universes-title">
           <div className="section-head">
             <h2 id="universes-title">Cinq univers, une même exigence</h2>
@@ -199,8 +263,8 @@ export function HauteHome() {
                 </h3>
                 <p className="feature-desc">{featured.description}</p>
                 <p className="feature-price">{formatPrice(featured.price)}</p>
-                <button type="button" className="btn btn-dark" onClick={addFeatured}>
-                  {added ? (
+                <button type="button" className="btn btn-dark" onClick={() => addOne(featured.id)}>
+                  {flash === featured.id ? (
                     <>
                       <Check /> Ajouté au panier
                     </>
@@ -229,6 +293,56 @@ export function HauteHome() {
           </div>
         </section>
 
+        <section className="ritual" aria-labelledby="ritual-title">
+          <div className="ritual-inner">
+            <div className="section-head">
+              <h2 id="ritual-title">Le rituel du soir</h2>
+              <p>
+                Quatre gestes, dans cet ordre, pour une peau reposée au réveil. Comptez dix minutes.
+              </p>
+            </div>
+            <ol className="ritual-steps">
+              {ritual.map((item, index) => (
+                <li key={item.id}>
+                  <Link to="/produit/$id" params={{ id: item.id }} className="ritual-media">
+                    <img src={item.product.img} alt="" loading="lazy" />
+                    <span className="ritual-num" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                  </Link>
+                  <div className="ritual-text">
+                    <h3>{item.step}</h3>
+                    <p className="ritual-use">{item.use}</p>
+                    <p className="ritual-product">
+                      <Link to="/produit/$id" params={{ id: item.id }}>
+                        {item.product.name}
+                      </Link>
+                      <span>{formatPrice(item.product.price)}</span>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="ritual-total">
+              <p>
+                Le rituel complet <strong>{formatPrice(ritualTotal)}</strong>
+                <span>La livraison est offerte.</span>
+              </p>
+              <button type="button" className="btn btn-dark" onClick={addRitual}>
+                {flash === "ritual" ? (
+                  <>
+                    <Check /> Rituel ajouté au panier
+                  </>
+                ) : (
+                  <>
+                    <Plus /> Ajouter les 4 soins au panier
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section className="manifesto" aria-label="Notre maison">
           <div className="manifesto-image">
             <img
@@ -253,10 +367,125 @@ export function HauteHome() {
           </div>
         </section>
 
+        <section className="finder" aria-labelledby="finder-title">
+          <div className="finder-copy">
+            <h2 id="finder-title">Trouvez votre nuance</h2>
+            <p>
+              Touchez la teinte la plus proche de votre peau. Nous vous répondons sur WhatsApp avec
+              les soins et les teintes qui lui vont le mieux.
+            </p>
+          </div>
+          <div className="finder-swatches" role="radiogroup" aria-label="Nuancier de carnations">
+            {SHADES.map((color, index) => (
+              <button
+                key={color}
+                type="button"
+                role="radio"
+                aria-checked={shade === index}
+                className="swatch"
+                style={{ background: color }}
+                onClick={() => setShade(index)}
+              >
+                <span>{shadeNames[index]}</span>
+              </button>
+            ))}
+          </div>
+          <div className="finder-result" aria-live="polite">
+            <p>
+              {shade === null ? (
+                "Aucune nuance choisie pour l’instant."
+              ) : (
+                <>
+                  Votre nuance : <strong>{shadeNames[shade]}</strong>
+                </>
+              )}
+            </p>
+            <a
+              href={whatsappLink(shadeMessage)}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-or"
+            >
+              <MessageCircle /> Recevoir mes conseils sur WhatsApp
+            </a>
+          </div>
+        </section>
+
+        <section className="shelf" aria-labelledby="shelf-title">
+          <div className="section-head">
+            <h2 id="shelf-title">Nouveautés et offres</h2>
+            <Link to="/boutique" className="link-quiet">
+              Toute la boutique
+            </Link>
+          </div>
+          <ul className="shelf-row">
+            {shelf.map((product) => {
+              const isLiked = liked.includes(product.id);
+              return (
+                <li key={product.id} className="card">
+                  <div className="card-media">
+                    <Link
+                      to="/produit/$id"
+                      params={{ id: product.id }}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    >
+                      <img src={product.img} alt="" loading="lazy" />
+                    </Link>
+                    {product.tag && <span className="tag">{product.tag}</span>}
+                    <button
+                      type="button"
+                      className={`card-fav ${isLiked ? "is-on" : ""}`}
+                      aria-pressed={isLiked}
+                      aria-label={`${isLiked ? "Retirer" : "Ajouter"} ${product.name} ${isLiked ? "des" : "aux"} favoris`}
+                      onClick={() =>
+                        setLiked((current) =>
+                          current.includes(product.id)
+                            ? current.filter((id) => id !== product.id)
+                            : [...current, product.id],
+                        )
+                      }
+                    >
+                      <Heart />
+                    </button>
+                  </div>
+                  <div className="card-body">
+                    <p className="card-cat">{product.category}</p>
+                    <h3>
+                      <Link to="/produit/$id" params={{ id: product.id }}>
+                        {product.name}
+                      </Link>
+                    </h3>
+                    <p className="card-price">
+                      {formatPrice(product.price)}
+                      {product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className={`card-add ${flash === product.id ? "is-done" : ""}`}
+                    onClick={() => addOne(product.id)}
+                  >
+                    {flash === product.id ? (
+                      <>
+                        <Check /> Ajouté
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag /> Ajouter au panier
+                      </>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
         <section className="promises" aria-label="Nos services">
           <div>
             <h3>Livraison soignée</h3>
-            <p>Sous 48 h à Dakar, 5 jours ailleurs. Offerte dès 50 000 FCFA.</p>
+            <p>Sous 48 h à Dakar, 3 à 5 jours ailleurs au Sénégal. Offerte dès 50 000 FCFA.</p>
           </div>
           <div>
             <h3>Paiement à votre façon</h3>
@@ -265,9 +494,24 @@ export function HauteHome() {
           <div>
             <h3>Conseil de teinte</h3>
             <p>Une hésitation sur une nuance ? Notre équipe vous répond sous 24 h.</p>
-            <Link to="/contact" className="link-quiet">
-              Nous écrire
-            </Link>
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" className="link-quiet">
+              Écrire au {PHONE_DISPLAY}
+            </a>
+          </div>
+        </section>
+
+        <section className="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Vos questions</h2>
+          <div className="faq-list">
+            {faq.map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <Plus aria-hidden="true" />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
           </div>
         </section>
       </main>

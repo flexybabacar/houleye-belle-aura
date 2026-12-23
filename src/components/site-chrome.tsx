@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/lib/shop";
+import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/contact";
 
 /** Carnations, de la plus claire à la plus profonde : la signature visuelle de la maison. */
 export const SHADES = [
@@ -178,7 +179,10 @@ export function SiteFooter() {
             <h3>Suivre</h3>
             <a href="#">Instagram</a>
             <a href="#">TikTok</a>
-            <a href="#">WhatsApp</a>
+            <a href={whatsappLink()} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+            <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
           </div>
         </nav>
       </div>

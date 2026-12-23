@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import { PRODUCTS, formatPrice, useCart } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { whatsappLink } from "@/lib/contact";
 
 const categories = [
   "Tout",
@@ -166,9 +167,16 @@ export function HauteBoutique() {
             Envoyez-nous une photo à la lumière du jour : nous vous conseillons la nuance juste,
             sous 24 h.
           </p>
-          <Link to="/contact" className="btn btn-or">
-            Demander un conseil
-          </Link>
+          <a
+            href={whatsappLink(
+              "Bonjour Houleye, j'hésite entre deux teintes. Pouvez-vous me conseiller ?",
+            )}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-or"
+          >
+            Demander conseil sur WhatsApp
+          </a>
         </aside>
       </main>
       <SiteFooter />

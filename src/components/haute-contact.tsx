@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Check, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Check, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/contact";
 
 export function HauteContact() {
   const [sent, setSent] = useState(false);
@@ -89,7 +90,17 @@ export function HauteContact() {
               </li>
               <li>
                 <Phone />
-                <a href="tel:+221330000000">+221 33 000 00 00</a>
+                <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
+              </li>
+              <li>
+                <MessageCircle />
+                <a
+                  href={whatsappLink("Bonjour Houleye, j'ai une question.")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Nous écrire sur WhatsApp
+                </a>
               </li>
             </ul>
           </aside>

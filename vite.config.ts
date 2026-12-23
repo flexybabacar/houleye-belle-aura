@@ -8,7 +8,8 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // Les médias importés via *.asset.json (vidéo du hero, etc.) sont servis par Lovable sous /__l5e.
 // En local, on relaie ces requêtes vers l'hébergement Lovable du projet. Inactif dans le sandbox Lovable.
-const inLovableSandbox = process.env.LOVABLE_SANDBOX === "1" || !!process.env.DEV_SERVER__PROJECT_PATH;
+const inLovableSandbox =
+  process.env.LOVABLE_SANDBOX === "1" || !!process.env.DEV_SERVER__PROJECT_PATH;
 const LOVABLE_ASSET_HOST = "https://8084ccbe-77a7-436e-9c56-83ae10d57336.lovableproject.com";
 
 export default defineConfig({

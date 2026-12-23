@@ -178,6 +178,24 @@ export function HauteProduct({ id }: { id: string }) {
         )}
       </main>
       <SiteFooter />
+
+      <div className="pdp-sticky">
+        <p>
+          <span>{product.name}</span>
+          <strong>{formatPrice(product.price * qty)}</strong>
+        </p>
+        <button type="button" className="btn btn-dark" onClick={addToCart}>
+          {added ? (
+            <>
+              <Check /> Ajouté
+            </>
+          ) : (
+            <>
+              <ShoppingBag /> Ajouter au panier
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 }
