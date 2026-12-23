@@ -30,10 +30,10 @@ export function HauteSuccess({ id }: { id?: string }) {
             <b>Confirmation</b> Votre facture vient de partir par e-mail.
           </li>
           <li>
-            <b>Préparation</b> Votre commande est emballée à la main sous 24 h.
+            <b>Préparation</b> Votre commande est emballée à la main le jour même.
           </li>
           <li>
-            <b>Livraison</b> Notre livreur vous appelle avant de passer.
+            <b>Livraison</b> En moins de 24 h à Dakar. Notre livreur vous appelle avant de passer.
           </li>
         </ol>
         <div className="success-actions">

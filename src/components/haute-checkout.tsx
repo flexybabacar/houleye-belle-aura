@@ -183,7 +183,7 @@ export function HauteCheckout() {
                 </div>
                 <div className="delivery-line">
                   <span>
-                    <b>Livraison standard</b> 48 h à Dakar, 3 à 5 jours ouvrés ailleurs
+                    <b>Livraison</b> en moins de 24 h à Dakar, 3 à 5 jours ouvrés ailleurs
                   </span>
                   <strong>{shipping === 0 ? "Offerte" : formatPrice(shipping)}</strong>
                 </div>

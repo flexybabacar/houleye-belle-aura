@@ -150,7 +150,7 @@ export function HauteProduct({ id }: { id: string }) {
               <li>
                 <Truck />
                 <span>
-                  <b>Livraison</b> offerte dès 50 000 FCFA, sous 48 h à Dakar
+                  <b>Livraison</b> en moins de 24 h à Dakar, offerte dès 50 000 FCFA
                 </span>
               </li>
               <li>

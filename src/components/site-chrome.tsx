@@ -114,7 +114,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             </Link>
           </nav>
           <p className="site-drawer-note">
-            Livraison à Dakar sous 48 h, partout ailleurs sous 5 jours.
+            Livraison à Dakar en moins de 24 h, partout ailleurs sous 5 jours.
           </p>
           <ShadeRibbon />
         </div>

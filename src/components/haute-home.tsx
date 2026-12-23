@@ -62,7 +62,7 @@ const menCount = PRODUCTS.filter((product) => product.audience === "homme").leng
 const faq = [
   [
     "Combien coûte la livraison ?",
-    "3 500 FCFA, et offerte dès 50 000 FCFA d’achat. À Dakar, votre commande arrive sous 48 h ; ailleurs au Sénégal, sous 3 à 5 jours ouvrés.",
+    "3 500 FCFA, et offerte dès 50 000 FCFA d’achat. À Dakar, votre commande arrive en moins de 24 h ; ailleurs au Sénégal, sous 3 à 5 jours ouvrés.",
   ],
   [
     "Comment payer avec Wave ?",
@@ -204,8 +204,9 @@ export function HauteHome() {
         <ShadeRibbon className="is-tall" />
 
         <ul className="home-strip" aria-label="Nos services en bref">
+          <li>Livrée en moins de 24 h à Dakar</li>
           <li>Livraison offerte dès 50 000 FCFA</li>
-          <li>Wave, carte ou espèces</li>
+          <li>Wave, Orange Money, carte ou espèces</li>
           <li>
             Conseil au{" "}
             <a href={whatsappLink()} target="_blank" rel="noreferrer">
@@ -521,11 +522,13 @@ export function HauteHome() {
         <section className="promises" aria-label="Nos services">
           <div>
             <h3>Livraison soignée</h3>
-            <p>Sous 48 h à Dakar, 3 à 5 jours ailleurs au Sénégal. Offerte dès 50 000 FCFA.</p>
+            <p>
+              En moins de 24 h à Dakar, 3 à 5 jours ailleurs au Sénégal. Offerte dès 50 000 FCFA.
+            </p>
           </div>
           <div>
             <h3>Paiement à votre façon</h3>
-            <p>Carte bancaire, Wave, ou en espèces à la livraison à Dakar.</p>
+            <p>Wave, Orange Money, carte bancaire, ou en espèces à la livraison à Dakar.</p>
           </div>
           <div>
             <h3>Conseil de teinte</h3>
