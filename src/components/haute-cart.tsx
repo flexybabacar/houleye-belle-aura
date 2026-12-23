@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Minus, Plus, X } from "lucide-react";
 import { formatPrice, FREE_SHIPPING, shippingFor, useCart } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { OrderHelp } from "@/components/order-help";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { SHADES } from "@/lib/shades";
 import { whatsappOrderLink } from "@/lib/whatsapp-order";
@@ -139,6 +140,7 @@ export function HauteCart() {
               <Link to="/boutique" className="link-quiet">
                 Continuer mes achats
               </Link>
+              <OrderHelp />
             </aside>
           </div>
         )}

@@ -3167,3 +3167,46 @@ html {
     display: none;
   }
 }
+
+/* Numéro de la maison au moment de commander */
+.order-help {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.order-help p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+.order-help-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  color: var(--bissap);
+}
+.order-help-phone svg {
+  width: 18px;
+  height: 18px;
+  color: var(--or);
+}
+.order-help-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.order-help-wa .wa-mark {
+  width: 18px;
+  height: 18px;
+}

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, CreditCard, Lock, Smartphone, Wallet } from "lucide-react";
 import { formatPrice, shippingFor, useCart } from "@/lib/shop";
+import { OrderHelp } from "@/components/order-help";
 import { SiteHeader } from "@/components/site-chrome";
 
 type Method = "card" | "mobile" | "delivery";
@@ -288,6 +289,7 @@ export function HauteCheckout() {
             <Link to="/panier" className="link-quiet">
               Modifier mon panier
             </Link>
+            <OrderHelp />
           </aside>
         </form>
       </main>
