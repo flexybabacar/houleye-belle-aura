@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Check,
@@ -11,6 +11,9 @@ import {
   Truck,
 } from "lucide-react";
 import { formatPrice, getProduct, PRODUCTS, useCart } from "@/lib/shop";
+import { detailsFor } from "@/lib/product-details";
+import { readCarnation, saveCarnation, SHADE_NAMES } from "@/lib/shades";
+import { ShadePicker } from "@/components/shade-picker";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { PaymentMarks } from "@/components/payment-marks";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
@@ -22,10 +25,29 @@ export function HauteProduct({ id }: { id: string }) {
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
   const [origin, setOrigin] = useState("");
+  const [variant, setVariant] = useState<string | null>(null);
+  const [carnation, setCarnation] = useState<number | null>(null);
+  const [fromNuancier, setFromNuancier] = useState(false);
+  const [shadeError, setShadeError] = useState(false);
+  const pickerRef = useRef<HTMLFieldSetElement>(null);
   const { add } = useCart();
   const navigate = useNavigate();
 
   useEffect(() => setOrigin(window.location.origin), []);
+
+  // Reprend la carnation choisie dans le nuancier ; pour le teint, présélectionne la nuance.
+  useEffect(() => {
+    setVariant(null);
+    setShadeError(false);
+    setFromNuancier(false);
+    const stored = readCarnation();
+    setCarnation(stored);
+    const current = getProduct(id);
+    if (stored !== null && current?.variantLabel === "Nuance") {
+      setVariant(SHADE_NAMES[stored]);
+      setFromNuancier(true);
+    }
+  }, [id]);
 
   if (!product) {
     return (
@@ -46,14 +68,42 @@ export function HauteProduct({ id }: { id: string }) {
   const related = PRODUCTS.filter(
     (item) => item.category === product.category && item.id !== product.id,
   ).slice(0, 3);
+  const details = detailsFor(product);
+  const needsShade = !!product.variants?.length;
+  const shadeLabel = (product.variantLabel ?? "Teinte").toLowerCase();
   const orderLink = whatsappOrderLink(
-    [{ product, qty }],
+    [
+      {
+        product,
+        qty,
+        variant: variant ?? (needsShade ? `${shadeLabel} à préciser` : undefined),
+      },
+    ],
     origin ? `${origin}/produit/${product.id}` : undefined,
   );
+
+  /** Sans teinte choisie, on ramène la cliente au sélecteur au lieu d'ajouter. */
+  const shadeReady = () => {
+    if (!needsShade || variant) return true;
+    setShadeError(true);
+    pickerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    pickerRef.current?.focus({ preventScroll: true });
+    return false;
+  };
   const addToCart = () => {
-    add(product.id, qty);
+    if (!shadeReady()) return;
+    add(product.id, qty, { variant: variant ?? undefined });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
+  };
+  const chooseVariant = (name: string) => {
+    setVariant(name);
+    setShadeError(false);
+    setFromNuancier(false);
+  };
+  const chooseCarnation = (index: number) => {
+    setCarnation(index);
+    saveCarnation(index);
   };
 
   return (
@@ -89,6 +139,19 @@ export function HauteProduct({ id }: { id: string }) {
               {product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
             </p>
             <p className="pdp-desc">{product.description}</p>
+
+            {needsShade && (
+              <ShadePicker
+                ref={pickerRef}
+                product={product}
+                value={variant}
+                onChange={chooseVariant}
+                carnation={carnation}
+                onCarnation={chooseCarnation}
+                fromNuancier={fromNuancier}
+                error={shadeError}
+              />
+            )}
 
             <div className="pdp-buy">
               <div className="qty" role="group" aria-label="Quantité">
@@ -133,7 +196,8 @@ export function HauteProduct({ id }: { id: string }) {
               type="button"
               className="btn btn-or pdp-now"
               onClick={() => {
-                add(product.id, qty, { reveal: false });
+                if (!shadeReady()) return;
+                add(product.id, qty, { reveal: false, variant: variant ?? undefined });
                 navigate({ to: "/checkout" });
               }}
             >
@@ -170,6 +234,38 @@ export function HauteProduct({ id }: { id: string }) {
           </div>
         </div>
 
+        {details.benefits.length > 0 && (
+          <section className="pdp-details" aria-label="Détails du produit">
+            <div>
+              <h2>Ce qu’il fait pour vous</h2>
+              <ul className="pdp-benefits">
+                {details.benefits.map((benefit) => (
+                  <li key={benefit}>
+                    <Check aria-hidden="true" />
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {details.ingredients && (
+              <div>
+                <h2>Ingrédients clés</h2>
+                <p>{details.ingredients}</p>
+              </div>
+            )}
+            {details.howTo.length > 0 && (
+              <div>
+                <h2>Mode d’emploi</h2>
+                <ol className="pdp-steps">
+                  {details.howTo.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </section>
+        )}
+
         {related.length > 0 && (
           <section className="related" aria-labelledby="related-title">
             <h2 id="related-title">Dans le même univers</h2>
@@ -198,7 +294,10 @@ export function HauteProduct({ id }: { id: string }) {
 
       <div className="pdp-sticky">
         <p>
-          <span>{product.name}</span>
+          <span>
+            {product.name}
+            {variant ? `, ${variant}` : ""}
+          </span>
           <strong>{formatPrice(product.price * qty)}</strong>
         </p>
         <a

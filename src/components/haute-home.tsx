@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Heart, MessageCircle, Pause, Play, Plus, ShoppingBag } from "lucide-react";
+import { Check, Heart, MessageCircle, Palette, Pause, Play, Plus, ShoppingBag } from "lucide-react";
 import campaignStill from "@/assets/campaign-still.asset.json";
 import campaignFilm from "@/assets/houleye-film.mp4.asset.json";
 import catVisage from "@/assets/cat-visage.jpg";
@@ -12,7 +12,13 @@ import hero from "@/assets/hero.jpg";
 import { PRODUCTS, formatPrice, getProduct, openCart, useCart } from "@/lib/shop";
 import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
 import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { SHADES, SHADE_NAMES as shadeNames, SHADE_SLUGS } from "@/lib/shades";
+import {
+  SHADES,
+  SHADE_NAMES as shadeNames,
+  SHADE_SLUGS,
+  readCarnation,
+  saveCarnation,
+} from "@/lib/shades";
 
 const universes = [
   {
@@ -89,7 +95,10 @@ export function HauteHome() {
   const [origin, setOrigin] = useState("");
   const { add } = useCart();
 
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    setShade(readCarnation());
+  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -393,7 +402,10 @@ export function HauteHome() {
                 aria-checked={shade === index}
                 className="swatch"
                 style={{ background: color }}
-                onClick={() => setShade(index)}
+                onClick={() => {
+                  setShade(index);
+                  saveCarnation(index);
+                }}
               >
                 <span>{shadeNames[index]}</span>
               </button>
@@ -417,6 +429,11 @@ export function HauteHome() {
             >
               <MessageCircle /> Recevoir mes conseils sur WhatsApp
             </a>
+            {shade !== null && (
+              <Link to="/produit/$id" params={{ id: "20" }} className="link-quiet">
+                Voir le fond de teint en nuance {shadeNames[shade]}
+              </Link>
+            )}
           </div>
         </section>
 
@@ -470,21 +487,27 @@ export function HauteHome() {
                       {product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className={`card-add ${flash === product.id ? "is-done" : ""}`}
-                    onClick={() => addOne(product.id)}
-                  >
-                    {flash === product.id ? (
-                      <>
-                        <Check /> Ajouté
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag /> Ajouter au panier
-                      </>
-                    )}
-                  </button>
+                  {product.variants ? (
+                    <Link to="/produit/$id" params={{ id: product.id }} className="card-add">
+                      <Palette /> Choisir ma {(product.variantLabel ?? "teinte").toLowerCase()}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`card-add ${flash === product.id ? "is-done" : ""}`}
+                      onClick={() => addOne(product.id)}
+                    >
+                      {flash === product.id ? (
+                        <>
+                          <Check /> Ajouté
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag /> Ajouter au panier
+                        </>
+                      )}
+                    </button>
+                  )}
                 </li>
               );
             })}

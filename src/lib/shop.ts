@@ -15,6 +15,8 @@ import homme4 from "@/assets/homme-4.jpg";
 import homme5 from "@/assets/homme-5.jpg";
 import homme6 from "@/assets/homme-6.jpg";
 import homme7 from "@/assets/homme-7.jpg";
+import fondDeTeint from "@/assets/fond-de-teint.jpg";
+import { SHADES, SHADE_NAMES } from "@/lib/shades";
 
 /** À qui s'adresse le produit. « mixte » apparaît dans les deux sélections. */
 export type Audience = "femme" | "homme" | "mixte";
@@ -31,7 +33,21 @@ export type Product = {
   brand: string;
   description?: string;
   audience: Audience;
+  /** Teintes proposées : la cliente en choisit une avant l'ajout au panier. */
+  variants?: Variant[];
+  /** « Nuance » pour le teint (le nuancier), « Teinte » pour les lèvres. */
+  variantLabel?: string;
 };
+
+/** Une teinte ; `bestFor` liste les carnations (index du nuancier) qu'elle sublime. */
+export type Variant = { name: string; hex: string; bestFor?: number[] };
+
+/** Les 8 nuances du fond de teint sont exactement celles du nuancier. */
+const CARNATION_VARIANTS: Variant[] = SHADES.map((hex, index) => ({
+  name: SHADE_NAMES[index],
+  hex,
+  bestFor: [index],
+}));
 
 export const PRODUCTS: Product[] = [
   {
@@ -59,6 +75,14 @@ export const PRODUCTS: Product[] = [
     description:
       "Texture crémeuse, tenue 12h. Une couleur intense et confortable pour des lèvres veloutées.",
     audience: "femme",
+    variantLabel: "Teinte",
+    variants: [
+      { name: "Nude Sable", hex: "#B98468", bestFor: [0, 1, 2] },
+      { name: "Terre Rouge", hex: "#8E3B2C", bestFor: [2, 3, 4, 5] },
+      { name: "Hibiscus", hex: "#A3264F", bestFor: [1, 2, 3, 4, 5, 6, 7] },
+      { name: "Bissap", hex: "#5A1430", bestFor: [4, 5, 6, 7] },
+      { name: "Cacao Brûlé", hex: "#4A2418", bestFor: [5, 6, 7] },
+    ],
   },
   {
     id: "3",
@@ -154,6 +178,12 @@ export const PRODUCTS: Product[] = [
     rating: 4,
     brand: "Houleye",
     description: "Un gloss non-collant aux reflets miel-cuivré, infusé d'huile de jojoba.",
+    variantLabel: "Teinte",
+    variants: [
+      { name: "Miel", hex: "#C58A4A", bestFor: [0, 1, 2, 3] },
+      { name: "Cuivre", hex: "#A65A2E", bestFor: [2, 3, 4, 5] },
+      { name: "Bronze", hex: "#6F3B22", bestFor: [4, 5, 6, 7] },
+    ],
     audience: "femme",
   },
   {
@@ -267,6 +297,21 @@ export const PRODUCTS: Product[] = [
     description:
       "Une crème légère qui hydrate et matifie la peau jusqu'au soir, idéale après le rasage.",
   },
+  {
+    id: "20",
+    name: "Fond de Teint Seconde Peau",
+    category: "Maquillage",
+    price: 32000,
+    img: fondDeTeint,
+    tag: "Nouveau",
+    rating: 5,
+    brand: "Houleye Signature",
+    description:
+      "Un fond de teint fluide à couvrance modulable, fini naturel et lumineux. Ses 8 nuances sont celles de notre nuancier, pensées pour les peaux noires et métissées.",
+    audience: "femme",
+    variantLabel: "Nuance",
+    variants: CARNATION_VARIANTS,
+  },
 ];
 
 export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
@@ -280,7 +325,11 @@ export const shippingFor = (subtotal: number) =>
   subtotal >= FREE_SHIPPING || subtotal === 0 ? 0 : SHIPPING_FEE;
 
 // ---- Cart (localStorage based) ----
-export type CartItem = { id: string; qty: number };
+export type CartItem = { id: string; qty: number; variant?: string };
+
+/** Une ligne de panier = un produit dans une teinte donnée. */
+export const lineKey = (item: { id: string; variant?: string }) =>
+  item.variant ? `${item.id}|${item.variant}` : item.id;
 const CART_KEY = "houleye-cart";
 const EVT = "houleye-cart-change";
 const OPEN_EVT = "houleye-cart-open";
@@ -322,25 +371,37 @@ export function useCart() {
       window.removeEventListener("storage", h);
     };
   }, []);
-  const add = useCallback((id: string, qty = 1, { reveal = true }: { reveal?: boolean } = {}) => {
-    const cur = readCart();
-    const ex = cur.find((c) => c.id === id);
-    if (ex) ex.qty += qty;
-    else cur.push({ id, qty });
-    writeCart(cur);
-    if (reveal) openCart([id]);
-  }, []);
-  const setQty = useCallback((id: string, qty: number) => {
+  const add = useCallback(
+    (
+      id: string,
+      qty = 1,
+      { reveal = true, variant }: { reveal?: boolean; variant?: string } = {},
+    ) => {
+      const cur = readCart();
+      const key = lineKey({ id, variant });
+      const ex = cur.find((c) => lineKey(c) === key);
+      if (ex) ex.qty += qty;
+      else cur.push(variant ? { id, qty, variant } : { id, qty });
+      writeCart(cur);
+      if (reveal) openCart([key]);
+    },
+    [],
+  );
+  /** `key` vient de `lineKey` : le même produit peut exister en plusieurs teintes. */
+  const setQty = useCallback((key: string, qty: number) => {
     const cur = readCart()
-      .map((c) => (c.id === id ? { ...c, qty } : c))
+      .map((c) => (lineKey(c) === key ? { ...c, qty } : c))
       .filter((c) => c.qty > 0);
     writeCart(cur);
   }, []);
-  const remove = useCallback((id: string) => writeCart(readCart().filter((c) => c.id !== id)), []);
+  const remove = useCallback(
+    (key: string) => writeCart(readCart().filter((c) => lineKey(c) !== key)),
+    [],
+  );
   const clear = useCallback(() => writeCart([]), []);
   const count = items.reduce((s, i) => s + i.qty, 0);
   const detailed = items
-    .map((i) => ({ ...i, product: getProduct(i.id)! }))
+    .map((i) => ({ ...i, key: lineKey(i), product: getProduct(i.id)! }))
     .filter((i) => i.product);
   const subtotal = detailed.reduce((s, i) => s + i.product.price * i.qty, 0);
   return { items, detailed, count, subtotal, add, setQty, remove, clear };

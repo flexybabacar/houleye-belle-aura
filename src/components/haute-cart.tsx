@@ -41,7 +41,7 @@ export function HauteCart() {
           <div className="cart-grid">
             <ul className="cart-lines">
               {detailed.map((item) => (
-                <li key={item.id} className="cart-line">
+                <li key={item.key} className="cart-line">
                   <Link to="/produit/$id" params={{ id: item.id }} className="cart-thumb">
                     <img src={item.product.img} alt="" />
                   </Link>
@@ -52,12 +52,17 @@ export function HauteCart() {
                         {item.product.name}
                       </Link>
                     </h2>
+                    {item.variant && (
+                      <p className="line-variant">
+                        {item.product.variantLabel ?? "Teinte"} : {item.variant}
+                      </p>
+                    )}
                     <p className="cart-unit">{formatPrice(item.product.price)} l’unité</p>
                   </div>
                   <div className="qty" role="group" aria-label={`Quantité de ${item.product.name}`}>
                     <button
                       type="button"
-                      onClick={() => setQty(item.id, item.qty - 1)}
+                      onClick={() => setQty(item.key, item.qty - 1)}
                       aria-label="Retirer un"
                     >
                       <Minus />
@@ -65,7 +70,7 @@ export function HauteCart() {
                     <output>{item.qty}</output>
                     <button
                       type="button"
-                      onClick={() => setQty(item.id, item.qty + 1)}
+                      onClick={() => setQty(item.key, item.qty + 1)}
                       aria-label="Ajouter un"
                     >
                       <Plus />
@@ -77,7 +82,7 @@ export function HauteCart() {
                   <button
                     type="button"
                     className="cart-remove"
-                    onClick={() => remove(item.id)}
+                    onClick={() => remove(item.key)}
                     aria-label={`Retirer ${item.product.name} du panier`}
                   >
                     <X />

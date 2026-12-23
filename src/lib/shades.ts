@@ -31,3 +31,21 @@ export const SHADE_SLUGS = [
   "moka",
   "ebene",
 ];
+
+const CARNATION_KEY = "houleye-carnation";
+
+/** Carnation choisie dans le nuancier (index dans SHADES), ou null. */
+export function readCarnation(): number | null {
+  if (typeof window === "undefined") return null;
+  const value = Number(localStorage.getItem(CARNATION_KEY));
+  return Number.isInteger(value) &&
+    value >= 0 &&
+    value < SHADES.length &&
+    localStorage.getItem(CARNATION_KEY) !== null
+    ? value
+    : null;
+}
+
+export function saveCarnation(index: number) {
+  localStorage.setItem(CARNATION_KEY, String(index));
+}

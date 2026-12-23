@@ -1,7 +1,7 @@
 import { whatsappLink } from "@/lib/contact";
 import { formatPrice, FREE_SHIPPING, shippingFor, type Product } from "@/lib/shop";
 
-export type OrderLine = { product: Product; qty: number };
+export type OrderLine = { product: Product; qty: number; variant?: string };
 
 /**
  * Lien WhatsApp avec la commande déjà rédigée : articles, livraison, total,
@@ -12,7 +12,7 @@ export function whatsappOrderLink(lines: OrderLine[], productUrl?: string) {
   const shipping = shippingFor(subtotal);
   const items = lines.map(
     (line) =>
-      `• ${line.qty} × ${line.product.name} : ${formatPrice(line.product.price * line.qty)}`,
+      `• ${line.qty} × ${line.product.name}${line.variant ? ` (${line.variant})` : ""} : ${formatPrice(line.product.price * line.qty)}`,
   );
   const shippingText =
     shipping === 0

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Check, Heart, ShoppingBag } from "lucide-react";
+import { Check, Heart, Palette, ShoppingBag } from "lucide-react";
 import { PRODUCTS, formatPrice, useCart, type Product } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { whatsappLink } from "@/lib/contact";
@@ -186,21 +186,27 @@ export function HauteBoutique() {
                       {product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className={`card-add ${added ? "is-done" : ""}`}
-                    onClick={() => addToCart(product.id)}
-                  >
-                    {added ? (
-                      <>
-                        <Check /> Ajouté
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag /> Ajouter au panier
-                      </>
-                    )}
-                  </button>
+                  {product.variants ? (
+                    <Link to="/produit/$id" params={{ id: product.id }} className="card-add">
+                      <Palette /> Choisir ma {(product.variantLabel ?? "teinte").toLowerCase()}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`card-add ${added ? "is-done" : ""}`}
+                      onClick={() => addToCart(product.id)}
+                    >
+                      {added ? (
+                        <>
+                          <Check /> Ajouté
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag /> Ajouter au panier
+                        </>
+                      )}
+                    </button>
+                  )}
                 </li>
               );
             })}

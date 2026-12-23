@@ -97,7 +97,9 @@ export function CartDrawer() {
 
   const close = () => setOpen(false);
   const shipping = shippingFor(subtotal);
-  const addedProducts = added.map(getProduct).filter((product): product is Product => !!product);
+  const addedProducts = added
+    .map((key) => getProduct(key.split("|")[0]))
+    .filter((product): product is Product => !!product);
   const last = addedProducts.at(-1) ?? detailed.at(-1)?.product;
   const suggestions = suggestionsFor(
     detailed.map((item) => item.product),
@@ -142,7 +144,7 @@ export function CartDrawer() {
 
               <ul className="cart-drawer-lines">
                 {detailed.map((item) => (
-                  <li key={item.id} className={added.includes(item.id) ? "is-new" : ""}>
+                  <li key={item.key} className={added.includes(item.key) ? "is-new" : ""}>
                     <Link
                       to="/produit/$id"
                       params={{ id: item.id }}
@@ -155,6 +157,11 @@ export function CartDrawer() {
                       <Link to="/produit/$id" params={{ id: item.id }} onClick={close}>
                         {item.product.name}
                       </Link>
+                      {item.variant && (
+                        <small className="line-variant">
+                          {item.product.variantLabel ?? "Teinte"} : {item.variant}
+                        </small>
+                      )}
                       <span>{formatPrice(item.product.price * item.qty)}</span>
                       <div className="cart-drawer-actions">
                         <div
@@ -164,7 +171,7 @@ export function CartDrawer() {
                         >
                           <button
                             type="button"
-                            onClick={() => setQty(item.id, item.qty - 1)}
+                            onClick={() => setQty(item.key, item.qty - 1)}
                             aria-label="Retirer un"
                           >
                             <Minus />
@@ -172,7 +179,7 @@ export function CartDrawer() {
                           <output>{item.qty}</output>
                           <button
                             type="button"
-                            onClick={() => setQty(item.id, item.qty + 1)}
+                            onClick={() => setQty(item.key, item.qty + 1)}
                             aria-label="Ajouter un"
                           >
                             <Plus />
@@ -181,7 +188,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           className="cart-drawer-remove"
-                          onClick={() => remove(item.id)}
+                          onClick={() => remove(item.key)}
                         >
                           Retirer
                         </button>

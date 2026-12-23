@@ -59,7 +59,7 @@ export function HauteCheckout() {
             phone: contact.phone,
             items: detailed.map((item) => ({
               id: item.id,
-              name: item.product.name,
+              name: item.variant ? `${item.product.name} (${item.variant})` : item.product.name,
               quantity: item.qty,
               price: item.product.price,
             })),
@@ -233,12 +233,15 @@ export function HauteCheckout() {
             <h2>Récapitulatif</h2>
             <ul className="summary-lines">
               {detailed.map((item) => (
-                <li key={item.id}>
+                <li key={item.key}>
                   <span className="summary-thumb">
                     <img src={item.product.img} alt="" />
                     <b>{item.qty}</b>
                   </span>
-                  <span>{item.product.name}</span>
+                  <span>
+                    {item.product.name}
+                    {item.variant && <small className="line-variant">{item.variant}</small>}
+                  </span>
                   <strong>{formatPrice(item.product.price * item.qty)}</strong>
                 </li>
               ))}
