@@ -273,6 +273,12 @@ export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
 
 export const formatPrice = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 
+/** Livraison à Dakar : offerte à partir de ce montant. */
+export const FREE_SHIPPING = 50000;
+export const SHIPPING_FEE = 3500;
+export const shippingFor = (subtotal: number) =>
+  subtotal >= FREE_SHIPPING || subtotal === 0 ? 0 : SHIPPING_FEE;
+
 // ---- Cart (localStorage based) ----
 export type CartItem = { id: string; qty: number };
 const CART_KEY = "houleye-cart";

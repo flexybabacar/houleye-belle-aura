@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, CreditCard, Lock, Smartphone, Wallet } from "lucide-react";
-import { formatPrice, useCart } from "@/lib/shop";
+import { formatPrice, shippingFor, useCart } from "@/lib/shop";
 import { SiteHeader } from "@/components/site-chrome";
 
 type Method = "card" | "mobile" | "delivery";
@@ -21,7 +21,7 @@ export function HauteCheckout() {
     city: "Dakar",
     country: "Sénégal",
   });
-  const shipping = subtotal >= 50000 || subtotal === 0 ? 0 : 3500;
+  const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
 
   if (detailed.length === 0 && !loading) {

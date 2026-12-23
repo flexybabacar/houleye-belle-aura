@@ -3094,3 +3094,76 @@ html {
     padding: 0 10px;
   }
 }
+
+/* Commande WhatsApp en un clic */
+.btn-wa {
+  background: transparent;
+  border-color: var(--bissap);
+  color: var(--bissap);
+}
+.btn-wa:hover {
+  background: var(--bissap);
+  color: var(--lait);
+}
+.wa-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #25d366;
+}
+.btn-wa:hover .wa-mark {
+  color: currentColor;
+}
+.wa-note {
+  margin: -8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  text-align: center;
+}
+.summary-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -4px 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+.summary-or::before,
+.summary-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.wa-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.wa-icon-btn .wa-mark {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 900px) {
+  .pdp-sticky {
+    gap: 10px;
+  }
+  .pdp-sticky strong {
+    white-space: nowrap;
+  }
+  .pdp-sticky .wa-icon-btn {
+    width: 48px;
+    height: 48px;
+  }
+  .pdp-sticky .btn {
+    padding: 0 18px;
+  }
+}
+@media (max-width: 400px) {
+  .pdp-sticky .btn svg {
+    display: none;
+  }
+}

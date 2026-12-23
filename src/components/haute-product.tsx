@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Check,
@@ -12,14 +12,19 @@ import {
 } from "lucide-react";
 import { formatPrice, getProduct, PRODUCTS, useCart } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
+import { whatsappOrderLink } from "@/lib/whatsapp-order";
 
 export function HauteProduct({ id }: { id: string }) {
   const product = getProduct(id);
   const [qty, setQty] = useState(1);
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
+  const [origin, setOrigin] = useState("");
   const { add } = useCart();
   const navigate = useNavigate();
+
+  useEffect(() => setOrigin(window.location.origin), []);
 
   if (!product) {
     return (
@@ -40,6 +45,10 @@ export function HauteProduct({ id }: { id: string }) {
   const related = PRODUCTS.filter(
     (item) => item.category === product.category && item.id !== product.id,
   ).slice(0, 3);
+  const orderLink = whatsappOrderLink(
+    [{ product, qty }],
+    origin ? `${origin}/produit/${product.id}` : undefined,
+  );
   const addToCart = () => {
     add(product.id, qty);
     setAdded(true);
@@ -129,6 +138,12 @@ export function HauteProduct({ id }: { id: string }) {
             >
               Acheter maintenant
             </button>
+            <a className="btn btn-wa pdp-now" href={orderLink} target="_blank" rel="noreferrer">
+              <WhatsAppIcon className="wa-mark" /> Commander sur WhatsApp
+            </a>
+            <p className="wa-note">
+              Votre commande arrive déjà rédigée dans WhatsApp : il ne reste qu’à l’envoyer.
+            </p>
 
             <ul className="pdp-services">
               <li>
@@ -184,6 +199,15 @@ export function HauteProduct({ id }: { id: string }) {
           <span>{product.name}</span>
           <strong>{formatPrice(product.price * qty)}</strong>
         </p>
+        <a
+          className="icon-btn wa-icon-btn"
+          href={orderLink}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Commander sur WhatsApp"
+        >
+          <WhatsAppIcon className="wa-mark" />
+        </a>
         <button type="button" className="btn btn-dark" onClick={addToCart}>
           {added ? (
             <>

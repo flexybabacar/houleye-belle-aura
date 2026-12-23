@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus, X } from "lucide-react";
-import { formatPrice, useCart } from "@/lib/shop";
+import { formatPrice, FREE_SHIPPING, shippingFor, useCart } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { SHADES } from "@/lib/shades";
-
-const FREE_SHIPPING = 50000;
+import { whatsappOrderLink } from "@/lib/whatsapp-order";
 
 export function HauteCart() {
   const { detailed, subtotal, setQty, remove } = useCart();
-  const shipping = subtotal >= FREE_SHIPPING || subtotal === 0 ? 0 : 3500;
+  const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
   const freeRemaining = Math.max(0, FREE_SHIPPING - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
@@ -121,6 +121,21 @@ export function HauteCart() {
               <Link to="/checkout" className="btn btn-dark btn-block">
                 Passer la commande
               </Link>
+              <p className="summary-or" aria-hidden="true">
+                ou
+              </p>
+              <a
+                className="btn btn-wa btn-block"
+                href={whatsappOrderLink(detailed)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <WhatsAppIcon className="wa-mark" /> Commander sur WhatsApp
+              </a>
+              <p className="wa-note">
+                Votre panier arrive déjà rédigé dans WhatsApp. On confirme avec vous la livraison et
+                le paiement, y compris à la livraison.
+              </p>
               <Link to="/boutique" className="link-quiet">
                 Continuer mes achats
               </Link>
