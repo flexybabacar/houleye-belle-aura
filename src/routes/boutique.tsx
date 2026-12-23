@@ -15,7 +15,10 @@ import { HauteBoutique } from "@/components/haute-boutique";
 import { z } from "zod";
 
 export const Route = createFileRoute("/boutique")({
-  validateSearch: z.object({ categorie: z.string().optional() }),
+  validateSearch: z.object({
+    categorie: z.string().optional(),
+    pour: z.enum(["femme", "homme"]).optional(),
+  }),
   head: () => ({
     meta: [
       { title: "Boutique — Houleye Beauty Maison" },

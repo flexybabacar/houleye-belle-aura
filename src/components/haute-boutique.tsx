@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Check, Heart, ShoppingBag } from "lucide-react";
-import { PRODUCTS, formatPrice, useCart } from "@/lib/shop";
+import { PRODUCTS, formatPrice, useCart, type Product } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { whatsappLink } from "@/lib/contact";
 
@@ -12,35 +12,65 @@ const categories = [
   "Parfums",
   "Soins du corps",
   "Cheveux",
+  "Barbe",
 ];
+
+const audiences = [
+  { id: "tout", label: "Tout" },
+  { id: "femme", label: "Femme" },
+  { id: "homme", label: "Homme" },
+] as const;
+type AudienceFilter = (typeof audiences)[number]["id"];
+
+const matchesAudience = (product: Product, audience: AudienceFilter) =>
+  audience === "tout" || product.audience === audience || product.audience === "mixte";
 
 export function HauteBoutique() {
   const search = useSearch({ from: "/boutique" });
   const navigate = useNavigate({ from: "/boutique" });
+  const audience: AudienceFilter =
+    search.pour === "femme" || search.pour === "homme" ? search.pour : "tout";
+  const forAudience = PRODUCTS.filter((product) => matchesAudience(product, audience)).sort(
+    // En vue Homme, la gamme dédiée passe avant les produits mixtes.
+    (a, b) =>
+      audience === "homme" ? Number(a.audience !== "homme") - Number(b.audience !== "homme") : 0,
+  );
+  const available = categories.filter(
+    (item) => item === "Tout" || forAudience.some((product) => product.category === item),
+  );
   const category =
-    search.categorie && categories.includes(search.categorie) ? search.categorie : "Tout";
+    search.categorie && available.includes(search.categorie) ? search.categorie : "Tout";
   const [sort, setSort] = useState("featured");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const { add } = useCart();
 
-  const setCategory = (value: string) =>
+  const go = (next: { pour?: AudienceFilter; categorie?: string }) => {
+    const pour = next.pour ?? audience;
+    const categorie = next.categorie ?? category;
     navigate({
-      search: value === "Tout" ? {} : { categorie: value },
+      search: {
+        ...(pour !== "tout" ? { pour } : {}),
+        ...(categorie !== "Tout" ? { categorie } : {}),
+      },
       replace: true,
       resetScroll: false,
     });
+  };
+  const setCategory = (value: string) => go({ categorie: value });
+  const setAudience = (value: AudienceFilter) => go({ pour: value, categorie: "Tout" });
 
   const filtered = useMemo(() => {
     const list =
       category === "Tout"
-        ? [...PRODUCTS]
-        : PRODUCTS.filter((product) => product.category === category);
+        ? [...forAudience]
+        : forAudience.filter((product) => product.category === category);
     if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
     if (sort === "rating") list.sort((a, b) => b.rating - a.rating);
     return list;
-  }, [category, sort]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audience, category, sort]);
 
   const toggleFavorite = (id: string) =>
     setFavorites((current) =>
@@ -58,15 +88,30 @@ export function HauteBoutique() {
       <SiteHeader />
       <main className="shop">
         <header className="page-intro">
-          <h1>La boutique</h1>
+          <h1>{audience === "homme" ? "Houleye Homme" : "La boutique"}</h1>
           <p>
-            {PRODUCTS.length} produits sélectionnés à Dakar, du sérum quotidien au parfum de soirée.
+            {audience === "homme"
+              ? "Barbe, soins du corps, visage et parfums : une gamme pensée pour les hommes, choisie à Dakar."
+              : `${PRODUCTS.length} produits sélectionnés à Dakar, du sérum quotidien au parfum de soirée.`}
           </p>
         </header>
 
+        <div className="audience-switch" role="group" aria-label="Pour qui">
+          {audiences.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={audience === item.id}
+              onClick={() => setAudience(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
         <div className="shop-toolbar">
           <div className="chips" role="group" aria-label="Filtrer par catégorie">
-            {categories.map((item) => (
+            {available.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -92,6 +137,7 @@ export function HauteBoutique() {
         <p className="shop-count" aria-live="polite">
           {filtered.length} produit{filtered.length > 1 ? "s" : ""}
           {category !== "Tout" ? ` en ${category.toLowerCase()}` : ""}
+          {audience !== "tout" ? ` pour ${audience === "homme" ? "homme" : "femme"}` : ""}
         </p>
 
         {filtered.length === 0 ? (

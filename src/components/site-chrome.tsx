@@ -16,10 +16,28 @@ export function ShadeRibbon({ className = "" }: { className?: string }) {
 }
 
 const NAV = [
-  { to: "/boutique", label: "Boutique" },
   { to: "/a-propos", label: "La maison" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
+/** Liens Boutique et Homme : même page, filtrée ou non sur la gamme homme. */
+function ShopLinks({ onClick }: { onClick?: () => void }) {
+  return (
+    <>
+      <Link
+        to="/boutique"
+        search={{ pour: undefined }}
+        activeOptions={{ explicitUndefined: true }}
+        onClick={onClick}
+      >
+        Boutique
+      </Link>
+      <Link to="/boutique" search={{ pour: "homme" }} onClick={onClick}>
+        Homme
+      </Link>
+    </>
+  );
+}
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -65,6 +83,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           Houleye
         </Link>
         <nav className="site-nav" aria-label="Navigation principale">
+          <ShopLinks />
           {NAV.map((item) => (
             <Link key={item.to} to={item.to} activeProps={{ "aria-current": "page" }}>
               {item.label}
@@ -100,6 +119,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link to="/" onClick={close}>
               Accueil
             </Link>
+            <ShopLinks onClick={close} />
             {NAV.map((item) => (
               <Link key={item.to} to={item.to} onClick={close}>
                 {item.label}
@@ -154,6 +174,9 @@ export function SiteFooter() {
           <div>
             <h3>Boutique</h3>
             <Link to="/boutique">Toute la collection</Link>
+            <Link to="/boutique" search={{ pour: "homme" }}>
+              Houleye Homme
+            </Link>
             <Link to="/boutique">Soins du visage</Link>
             <Link to="/boutique">Maquillage</Link>
             <Link to="/boutique">Parfums</Link>

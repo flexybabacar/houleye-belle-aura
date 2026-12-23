@@ -52,7 +52,12 @@ const ritual = [
 ].map((item) => ({ ...item, product: getProduct(item.id)! }));
 const ritualTotal = ritual.reduce((sum, item) => sum + item.product.price, 0);
 
-const shelf = PRODUCTS.filter((product) => product.tag && product.id !== featured.id);
+const shelf = PRODUCTS.filter(
+  (product) => product.tag && product.id !== featured.id && product.audience !== "homme",
+);
+
+const menPicks = ["13", "17", "14", "15"].map((id) => getProduct(id)!);
+const menCount = PRODUCTS.filter((product) => product.audience === "homme").length;
 
 const faq = [
   [
@@ -482,6 +487,35 @@ export function HauteHome() {
               );
             })}
           </ul>
+        </section>
+
+        <section className="men" aria-labelledby="men-title">
+          <div className="men-inner">
+            <div className="men-copy">
+              <h2 id="men-title">Houleye Homme</h2>
+              <p>
+                Barbe, peau et parfum : {menCount} soins choisis pour les hommes, avec la même
+                exigence que le reste de la maison.
+              </p>
+              <Link to="/boutique" search={{ pour: "homme" }} className="btn btn-or">
+                Découvrir la gamme homme
+              </Link>
+            </div>
+            <ul className="men-row">
+              {menPicks.map((product) => (
+                <li key={product.id}>
+                  <Link to="/produit/$id" params={{ id: product.id }} className="men-item">
+                    <img src={product.img} alt="" loading="lazy" />
+                    <span>
+                      <small>{product.category}</small>
+                      <strong>{product.name}</strong>
+                      <em>{formatPrice(product.price)}</em>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="promises" aria-label="Nos services">
