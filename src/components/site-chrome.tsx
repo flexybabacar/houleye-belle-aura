@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/lib/shop";
 import { SHADES } from "@/lib/shades";
+import { PaymentMarks } from "@/components/payment-marks";
 import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/contact";
 
 export function ShadeRibbon({ className = "" }: { className?: string }) {
@@ -181,7 +182,7 @@ export function SiteFooter() {
       <div className="site-footer-base">
         <span className="wordmark">Houleye</span>
         <p>© {new Date().getFullYear()} Houleye Beauty Maison, Dakar</p>
-        <p>Paiement par carte, Wave ou à la livraison</p>
+        <PaymentMarks className="on-dark" />
       </div>
     </footer>
   );

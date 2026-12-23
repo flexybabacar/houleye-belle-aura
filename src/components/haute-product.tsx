@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { formatPrice, getProduct, PRODUCTS, useCart } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { PaymentMarks } from "@/components/payment-marks";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { whatsappOrderLink } from "@/lib/whatsapp-order";
 
@@ -155,7 +156,8 @@ export function HauteProduct({ id }: { id: string }) {
               <li>
                 <ShieldCheck />
                 <span>
-                  <b>Paiement sécurisé</b> par carte, Wave ou à la livraison
+                  <b>Paiement sécurisé</b> par Wave, Orange Money, carte ou à la livraison
+                  <PaymentMarks />
                 </span>
               </li>
               <li>

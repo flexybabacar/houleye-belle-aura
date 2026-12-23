@@ -1,17 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, CreditCard, Lock, Smartphone, Wallet } from "lucide-react";
+import { Check, Lock, Wallet } from "lucide-react";
 import { formatPrice, shippingFor, useCart } from "@/lib/shop";
 import { OrderHelp } from "@/components/order-help";
+import { PaymentMarks } from "@/components/payment-marks";
 import { SiteHeader } from "@/components/site-chrome";
 
-type Method = "card" | "mobile" | "delivery";
+type Method = "online" | "delivery";
 
 export function HauteCheckout() {
   const { detailed, subtotal, clear } = useCart();
   const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [method, setMethod] = useState<Method>("card");
+  const [method, setMethod] = useState<Method>("online");
   const [loading, setLoading] = useState(false);
   const [contact, setContact] = useState({
     email: "",
@@ -45,7 +46,7 @@ export function HauteCheckout() {
     setLoading(true);
     const id = `HLY-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
-    if (method === "mobile") {
+    if (method === "online") {
       try {
         const response = await fetch("/api/paytech", {
           method: "POST",
@@ -72,7 +73,7 @@ export function HauteCheckout() {
 
         localStorage.setItem(
           "houleye-last-order",
-          JSON.stringify({ id, total, method: "wave-paytech", email: contact.email }),
+          JSON.stringify({ id, total, method: "paytech", email: contact.email }),
         );
         window.location.assign(data.redirectUrl);
         return;
@@ -200,59 +201,29 @@ export function HauteCheckout() {
                   3. Paiement <Lock />
                 </legend>
                 <div className="pay-options" role="radiogroup" aria-label="Moyen de paiement">
-                  <Payment
-                    icon={<CreditCard />}
-                    label="Carte bancaire"
-                    value="card"
-                    method={method}
-                    setMethod={setMethod}
-                  />
-                  <Payment
-                    icon={<Smartphone />}
-                    label="Wave / PayTech"
-                    value="mobile"
-                    method={method}
-                    setMethod={setMethod}
-                  />
-                  <Payment
-                    icon={<Wallet />}
-                    label="À la livraison"
-                    value="delivery"
-                    method={method}
-                    setMethod={setMethod}
-                  />
+                  <Payment value="online" method={method} setMethod={setMethod}>
+                    <span className="pay-option-title">Payer en ligne</span>
+                    <PaymentMarks />
+                    <span className="pay-option-sub">
+                      Wave, Orange Money ou carte bancaire, sur la page sécurisée PayTech.
+                    </span>
+                  </Payment>
+                  <Payment value="delivery" method={method} setMethod={setMethod}>
+                    <Wallet />
+                    <span className="pay-option-title">À la livraison</span>
+                    <span className="pay-option-sub">
+                      En espèces à la réception. Disponible uniquement à Dakar.
+                    </span>
+                  </Payment>
                 </div>
-                {method === "card" && (
-                  <div className="fields">
-                    <Field label="Nom sur la carte" required wide />
-                    <Field
-                      label="Numéro de carte"
-                      required
-                      placeholder="0000 0000 0000 0000"
-                      wide
-                    />
-                    <Field label="Expiration" required placeholder="MM/AA" />
-                    <Field label="CVC" required placeholder="123" />
-                  </div>
-                )}
-                {method === "mobile" && (
-                  <div className="fields">
-                    <Field
-                      label="Numéro mobile money"
-                      type="tel"
-                      required
-                      placeholder="+221 ..."
-                      wide
-                    />
-                  </div>
-                )}
-                {method === "delivery" && (
-                  <p className="note">
-                    Paiement en espèces à la réception. Disponible uniquement à Dakar.
-                  </p>
-                )}
                 <button className="btn btn-or btn-block" type="submit" disabled={loading}>
-                  {loading ? "Paiement en cours…" : `Payer ${formatPrice(total)}`}
+                  {loading
+                    ? method === "online"
+                      ? "Ouverture de PayTech…"
+                      : "Validation en cours…"
+                    : method === "online"
+                      ? `Payer ${formatPrice(total)}`
+                      : `Confirmer la commande, ${formatPrice(total)}`}
                 </button>
               </fieldset>
             )}
@@ -332,17 +303,15 @@ function Field({
 }
 
 function Payment({
-  icon,
-  label,
   value,
   method,
   setMethod,
+  children,
 }: {
-  icon: React.ReactNode;
-  label: string;
   value: Method;
   method: Method;
   setMethod: (value: Method) => void;
+  children: React.ReactNode;
 }) {
   return (
     <button
@@ -352,8 +321,7 @@ function Payment({
       className="pay-option"
       onClick={() => setMethod(value)}
     >
-      {icon}
-      <span>{label}</span>
+      {children}
       {method === value && <Check className="pay-check" />}
     </button>
   );

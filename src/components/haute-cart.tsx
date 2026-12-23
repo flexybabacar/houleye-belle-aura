@@ -3,6 +3,7 @@ import { Minus, Plus, X } from "lucide-react";
 import { formatPrice, FREE_SHIPPING, shippingFor, useCart } from "@/lib/shop";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { OrderHelp } from "@/components/order-help";
+import { PaymentMarks } from "@/components/payment-marks";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { SHADES } from "@/lib/shades";
 import { whatsappOrderLink } from "@/lib/whatsapp-order";
@@ -122,6 +123,7 @@ export function HauteCart() {
               <Link to="/checkout" className="btn btn-dark btn-block">
                 Passer la commande
               </Link>
+              <PaymentMarks className="is-center" />
               <p className="summary-or" aria-hidden="true">
                 ou
               </p>

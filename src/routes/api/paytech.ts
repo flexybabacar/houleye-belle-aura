@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/paytech")({
         const origin = new URL(request.url).origin;
         const successUrl = process.env.PAYTECH_SUCCESS_URL || `${origin}/checkout-success`;
         const cancelUrl = process.env.PAYTECH_CANCEL_URL || `${origin}/checkout`;
-        const ipnUrl = process.env.PAYTECH_IPN_URL || `${origin}/api/paytech/ipn`;
+        const ipnUrl = process.env.PAYTECH_IPN_URL || `${origin}/api/paytech-ipn`;
 
         const refWithQuery = successUrl.includes("?")
           ? `${successUrl}&ref=${encodeURIComponent(body.reference)}&provider=paytech`

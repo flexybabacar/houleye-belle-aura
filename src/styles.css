@@ -1349,7 +1349,7 @@ html {
   margin-top: 16px !important;
   border-top: 1px solid var(--line);
 }
-.pdp-services li {
+.pdp-services > li {
   display: flex;
   gap: 14px;
   align-items: flex-start;
@@ -1358,7 +1358,7 @@ html {
   font-size: 15px;
   color: var(--mute);
 }
-.pdp-services svg {
+.pdp-services > li > svg {
   margin-top: 3px;
   color: var(--ink);
 }
@@ -3209,4 +3209,102 @@ html {
 .order-help-wa .wa-mark {
   width: 18px;
   height: 18px;
+}
+
+/* Moyens de paiement */
+.pay-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pay-marks.is-center {
+  justify-content: center;
+  margin-top: -6px;
+}
+.pay-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  font-family: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+.pay-mark img {
+  display: block;
+  height: 14px;
+  width: auto;
+}
+.pay-mark.is-mastercard img {
+  height: 18px;
+}
+.pay-mark.is-wave {
+  background: #1dc8ff;
+  border-color: #1dc8ff;
+}
+.pay-mark-wave {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.pay-mark-square {
+  width: 12px;
+  height: 12px;
+  background: #ff7900;
+}
+.pay-marks.on-dark .pay-mark:not(.is-wave) {
+  border-color: transparent;
+}
+.site-footer-base {
+  align-items: center;
+}
+.pdp-services .pay-marks {
+  margin-top: 10px;
+}
+
+.pay-options {
+  grid-template-columns: repeat(2, 1fr);
+}
+.pay-option {
+  gap: 8px;
+  padding: 20px;
+}
+.pay-option > svg:not(.pay-check) {
+  color: var(--bissap);
+}
+.pay-option-title {
+  padding-right: 28px;
+  font-size: 16px;
+}
+.pay-option-sub {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.pay-option .pay-marks {
+  margin: 2px 0;
+}
+
+@media (max-width: 700px) {
+  .pay-options {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .pay-option {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
