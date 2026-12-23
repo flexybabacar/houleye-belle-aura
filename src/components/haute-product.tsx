@@ -133,7 +133,7 @@ export function HauteProduct({ id }: { id: string }) {
               type="button"
               className="btn btn-or pdp-now"
               onClick={() => {
-                add(product.id, qty);
+                add(product.id, qty, { reveal: false });
                 navigate({ to: "/checkout" });
               }}
             >

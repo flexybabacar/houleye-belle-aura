@@ -283,6 +283,19 @@ export const shippingFor = (subtotal: number) =>
 export type CartItem = { id: string; qty: number };
 const CART_KEY = "houleye-cart";
 const EVT = "houleye-cart-change";
+const OPEN_EVT = "houleye-cart-open";
+
+/** Ouvre le panier latéral ; `addedIds` signale les produits qui viennent d'être ajoutés. */
+export function openCart(addedIds: string[] = []) {
+  window.dispatchEvent(new CustomEvent<string[]>(OPEN_EVT, { detail: addedIds }));
+}
+
+/** Écoute les demandes d'ouverture du panier latéral. */
+export function onCartOpen(listener: (addedIds: string[]) => void) {
+  const handler = (event: Event) => listener((event as CustomEvent<string[]>).detail ?? []);
+  window.addEventListener(OPEN_EVT, handler);
+  return () => window.removeEventListener(OPEN_EVT, handler);
+}
 
 function readCart(): CartItem[] {
   if (typeof window === "undefined") return [];
@@ -309,12 +322,13 @@ export function useCart() {
       window.removeEventListener("storage", h);
     };
   }, []);
-  const add = useCallback((id: string, qty = 1) => {
+  const add = useCallback((id: string, qty = 1, { reveal = true }: { reveal?: boolean } = {}) => {
     const cur = readCart();
     const ex = cur.find((c) => c.id === id);
     if (ex) ex.qty += qty;
     else cur.push({ id, qty });
     writeCart(cur);
+    if (reveal) openCart([id]);
   }, []);
   const setQty = useCallback((id: string, qty: number) => {
     const cur = readCart()

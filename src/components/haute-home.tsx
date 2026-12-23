@@ -9,7 +9,7 @@ import catParfum from "@/assets/cat-parfum.jpg";
 import catCorps from "@/assets/cat-corps.jpg";
 import catCheveux from "@/assets/cat-cheveux.jpg";
 import hero from "@/assets/hero.jpg";
-import { PRODUCTS, formatPrice, getProduct, useCart } from "@/lib/shop";
+import { PRODUCTS, formatPrice, getProduct, openCart, useCart } from "@/lib/shop";
 import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
 import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SHADES, SHADE_NAMES as shadeNames, SHADE_SLUGS } from "@/lib/shades";
@@ -124,7 +124,8 @@ export function HauteHome() {
   };
 
   const addRitual = () => {
-    ritual.forEach((item) => add(item.product.id));
+    ritual.forEach((item) => add(item.product.id, 1, { reveal: false }));
+    openCart(ritual.map((item) => item.product.id));
     confirm("ritual");
   };
 

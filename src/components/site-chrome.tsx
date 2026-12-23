@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
-import { useCart } from "@/lib/shop";
+import { openCart, useCart } from "@/lib/shop";
+import { CartDrawer } from "@/components/cart-drawer";
 import { SHADES } from "@/lib/shades";
 import { PaymentMarks } from "@/components/payment-marks";
 import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/lib/contact";
@@ -76,14 +77,16 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <Link to="/compte" aria-label="Mon compte" className="site-tool">
             <User />
           </Link>
-          <Link
-            to="/panier"
-            aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}
+          <button
+            type="button"
+            onClick={() => openCart()}
+            aria-label={`Ouvrir le panier, ${count} article${count > 1 ? "s" : ""}`}
+            aria-haspopup="dialog"
             className="site-tool"
           >
             <ShoppingBag />
             {count > 0 && <b>{count}</b>}
-          </Link>
+          </button>
         </div>
       </header>
 
@@ -119,6 +122,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <ShadeRibbon />
         </div>
       )}
+
+      <CartDrawer />
     </>
   );
 }

@@ -1,19 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus, X } from "lucide-react";
-import { formatPrice, FREE_SHIPPING, shippingFor, useCart } from "@/lib/shop";
+import { formatPrice, shippingFor, useCart } from "@/lib/shop";
+import { ShipMeter } from "@/components/cart-drawer";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { OrderHelp } from "@/components/order-help";
 import { PaymentMarks } from "@/components/payment-marks";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { SHADES } from "@/lib/shades";
 import { whatsappOrderLink } from "@/lib/whatsapp-order";
 
 export function HauteCart() {
   const { detailed, subtotal, setQty, remove } = useCart();
   const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
-  const freeRemaining = Math.max(0, FREE_SHIPPING - subtotal);
-  const progress = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
   const units = detailed.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -90,22 +88,7 @@ export function HauteCart() {
 
             <aside className="summary" aria-label="Récapitulatif">
               <h2>Récapitulatif</h2>
-              <div className="ship-meter">
-                <div className="ship-track" aria-hidden="true">
-                  <span
-                    style={{
-                      width: `${progress}%`,
-                      backgroundImage: `linear-gradient(90deg, ${SHADES.join(",")})`,
-                      backgroundSize: `${(100 / Math.max(progress, 1)) * 100}% 100%`,
-                    }}
-                  />
-                </div>
-                <p>
-                  {freeRemaining === 0
-                    ? "La livraison vous est offerte."
-                    : `Plus que ${formatPrice(freeRemaining)} pour la livraison offerte.`}
-                </p>
-              </div>
+              <ShipMeter subtotal={subtotal} />
               <dl className="totals">
                 <div>
                   <dt>Sous-total</dt>
