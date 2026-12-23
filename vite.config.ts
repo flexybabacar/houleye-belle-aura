@@ -6,7 +6,15 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Les médias importés via *.asset.json (vidéo du hero, etc.) sont servis par Lovable sous /__l5e.
+// En local, on relaie ces requêtes vers l'hébergement Lovable du projet. Inactif dans le sandbox Lovable.
+const inLovableSandbox = process.env.LOVABLE_SANDBOX === "1" || !!process.env.DEV_SERVER__PROJECT_PATH;
+const LOVABLE_ASSET_HOST = "https://8084ccbe-77a7-436e-9c56-83ae10d57336.lovableproject.com";
+
 export default defineConfig({
+  vite: inLovableSandbox
+    ? {}
+    : { server: { proxy: { "/__l5e": { target: LOVABLE_ASSET_HOST, changeOrigin: true } } } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

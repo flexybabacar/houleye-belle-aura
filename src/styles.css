@@ -296,7 +296,8 @@ html { scroll-behavior: smooth; }
 .hero-shade {
   background:
     linear-gradient(90deg, rgba(37, 8, 23, 0.9) 0%, rgba(58, 15, 38, 0.6) 40%, rgba(58, 15, 38, 0) 72%),
-    linear-gradient(0deg, rgba(37, 8, 23, 0.55), rgba(37, 8, 23, 0) 35%);
+    linear-gradient(0deg, rgba(37, 8, 23, 0.55), rgba(37, 8, 23, 0) 35%),
+    linear-gradient(180deg, rgba(37, 8, 23, 0.55), rgba(37, 8, 23, 0) 160px);
 }
 .hero-content { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: clamp(64px, 12vh, 140px); max-width: 880px; }
 .hero h1 { font-size: clamp(3.2rem, 7.4vw, 8.25rem); line-height: 0.98; letter-spacing: -0.03em; margin-bottom: 28px; }
