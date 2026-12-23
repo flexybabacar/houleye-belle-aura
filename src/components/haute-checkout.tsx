@@ -1,22 +1,43 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Check, CreditCard, Lock, Menu, Smartphone, Wallet, X } from "lucide-react";
+import { Check, CreditCard, Lock, Smartphone, Wallet } from "lucide-react";
 import { formatPrice, useCart } from "@/lib/shop";
+import { SiteHeader } from "@/components/site-chrome";
 
 type Method = "card" | "mobile" | "delivery";
 
 export function HauteCheckout() {
   const { detailed, subtotal, clear } = useCart();
   const navigate = useNavigate();
-  const [menu, setMenu] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [method, setMethod] = useState<Method>("card");
   const [loading, setLoading] = useState(false);
-  const [contact, setContact] = useState({ email: "", firstName: "", lastName: "", phone: "", address: "", city: "Dakar", country: "Sénégal" });
+  const [contact, setContact] = useState({
+    email: "",
+    firstName: "",
+    lastName: "",
+    phone: "",
+    address: "",
+    city: "Dakar",
+    country: "Sénégal",
+  });
   const shipping = subtotal >= 50000 || subtotal === 0 ? 0 : 3500;
   const total = subtotal + shipping;
 
-  if (detailed.length === 0 && !loading) return <main className="checkout-empty"><p>Votre commande est vide</p><Link to="/boutique">Retour à la boutique</Link></main>;
+  if (detailed.length === 0 && !loading) {
+    return (
+      <div className="page">
+        <SiteHeader />
+        <main className="empty empty-page">
+          <h1>Votre panier est vide</h1>
+          <p>Ajoutez un produit pour passer commande.</p>
+          <Link to="/boutique" className="btn btn-dark">
+            Voir la boutique
+          </Link>
+        </main>
+      </div>
+    );
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -48,50 +69,290 @@ export function HauteCheckout() {
           throw new Error(data.error || "Impossible d'ouvrir PayTech.");
         }
 
-        localStorage.setItem("houleye-last-order", JSON.stringify({ id, total, method: "wave-paytech", email: contact.email }));
+        localStorage.setItem(
+          "houleye-last-order",
+          JSON.stringify({ id, total, method: "wave-paytech", email: contact.email }),
+        );
         window.location.assign(data.redirectUrl);
         return;
       } catch (error) {
         console.error(error);
         setLoading(false);
-        window.alert(error instanceof Error ? error.message : "Le paiement PayTech est indisponible.");
+        window.alert(
+          error instanceof Error ? error.message : "Le paiement PayTech est indisponible.",
+        );
         return;
       }
     }
 
-    window.setTimeout(() => { localStorage.setItem("houleye-last-order", JSON.stringify({ id, total, method })); clear(); navigate({ to: "/checkout-success", search: { id } }); }, 1600);
+    window.setTimeout(() => {
+      localStorage.setItem("houleye-last-order", JSON.stringify({ id, total, method }));
+      clear();
+      navigate({ to: "/checkout-success", search: { id } });
+    }, 1600);
   };
 
+  const steps = ["Coordonnées", "Livraison", "Paiement"];
+
   return (
-    <main className="haute-checkout">
-      <header className="checkout-header"><button onClick={() => setMenu(true)} aria-label="Menu"><Menu /><span>Menu</span></button><Link to="/" className="checkout-logo">HOULEYE<span>BEAUTY MAISON</span></Link><Link to="/panier" className="checkout-back"><ArrowLeft /> Panier</Link></header>
-      {menu && <div className="checkout-menu"><button onClick={() => setMenu(false)}><X /></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/panier">Panier</Link><Link to="/contact">Contact</Link><Link to="/a-propos">La maison</Link><Link to="/compte">Mon compte</Link></nav></div>}
+    <div className="page">
+      <SiteHeader />
+      <main className="checkout">
+        <header className="page-intro">
+          <h1>Finaliser ma commande</h1>
+          <ol className="steps" aria-label="Étapes">
+            {steps.map((label, index) => (
+              <li
+                key={label}
+                className={step > index + 1 ? "is-done" : step === index + 1 ? "is-current" : ""}
+                aria-current={step === index + 1 ? "step" : undefined}
+              >
+                <span>{step > index + 1 ? <Check /> : index + 1}</span>
+                {label}
+              </li>
+            ))}
+          </ol>
+        </header>
 
-      <section className="checkout-top"><p>Paiement sécurisé</p><h1>Finaliser<br /><em>ma commande</em></h1><div className="checkout-steps">{["Informations", "Livraison", "Paiement"].map((label, index) => <div key={label} className={step >= index + 1 ? "active" : ""}><span>{step > index + 1 ? <Check /> : index + 1}</span><b>{label}</b></div>)}</div></section>
+        <form className="checkout-grid" onSubmit={submit}>
+          <div className="checkout-form">
+            <fieldset className="checkout-block">
+              <legend>1. Coordonnées</legend>
+              <div className="fields">
+                <Field
+                  label="Adresse e-mail"
+                  type="email"
+                  required
+                  value={contact.email}
+                  onChange={(value) => setContact({ ...contact, email: value })}
+                  wide
+                />
+                <Field
+                  label="Prénom"
+                  required
+                  value={contact.firstName}
+                  onChange={(value) => setContact({ ...contact, firstName: value })}
+                />
+                <Field
+                  label="Nom"
+                  required
+                  value={contact.lastName}
+                  onChange={(value) => setContact({ ...contact, lastName: value })}
+                />
+                <Field
+                  label="Téléphone"
+                  type="tel"
+                  required
+                  value={contact.phone}
+                  onChange={(value) => setContact({ ...contact, phone: value })}
+                  wide
+                />
+              </div>
+              {step === 1 && (
+                <button type="button" className="btn btn-dark" onClick={() => setStep(2)}>
+                  Continuer vers la livraison
+                </button>
+              )}
+            </fieldset>
 
-      <form className="checkout-layout" onSubmit={submit}>
-        <div className="checkout-form">
-          <section className={`checkout-step ${step === 1 ? "open" : ""}`}>
-            <div className="checkout-step-title"><span>01</span><h2>Informations</h2></div>
-            <div className="checkout-fields"><Field label="Adresse email" type="email" required value={contact.email} onChange={(value) => setContact({ ...contact, email: value })} wide /><Field label="Prénom" required value={contact.firstName} onChange={(value) => setContact({ ...contact, firstName: value })} /><Field label="Nom" required value={contact.lastName} onChange={(value) => setContact({ ...contact, lastName: value })} /><Field label="Téléphone" required value={contact.phone} onChange={(value) => setContact({ ...contact, phone: value })} wide /></div>
-            {step === 1 && <button type="button" className="checkout-next" onClick={() => setStep(2)}>Continuer vers la livraison</button>}
-          </section>
+            {step >= 2 && (
+              <fieldset className="checkout-block">
+                <legend>2. Livraison</legend>
+                <div className="fields">
+                  <Field
+                    label="Adresse"
+                    required
+                    value={contact.address}
+                    onChange={(value) => setContact({ ...contact, address: value })}
+                    wide
+                  />
+                  <Field
+                    label="Ville"
+                    required
+                    value={contact.city}
+                    onChange={(value) => setContact({ ...contact, city: value })}
+                  />
+                  <Field
+                    label="Pays"
+                    required
+                    value={contact.country}
+                    onChange={(value) => setContact({ ...contact, country: value })}
+                  />
+                </div>
+                <div className="delivery-line">
+                  <span>
+                    <b>Livraison standard</b> 48 h à Dakar, 3 à 5 jours ouvrés ailleurs
+                  </span>
+                  <strong>{shipping === 0 ? "Offerte" : formatPrice(shipping)}</strong>
+                </div>
+                {step === 2 && (
+                  <button type="button" className="btn btn-dark" onClick={() => setStep(3)}>
+                    Continuer vers le paiement
+                  </button>
+                )}
+              </fieldset>
+            )}
 
-          {step >= 2 && <section className="checkout-step open"><div className="checkout-step-title"><span>02</span><h2>Livraison</h2></div><div className="checkout-fields"><Field label="Adresse" required value={contact.address} onChange={(value) => setContact({ ...contact, address: value })} wide /><Field label="Ville" required value={contact.city} onChange={(value) => setContact({ ...contact, city: value })} /><Field label="Pays" required value={contact.country} onChange={(value) => setContact({ ...contact, country: value })} /></div><div className="delivery-choice"><div><b>Livraison standard</b><span>3 à 5 jours ouvrés</span></div><strong>{shipping === 0 ? "Offerte" : formatPrice(shipping)}</strong></div>{step === 2 && <button type="button" className="checkout-next" onClick={() => setStep(3)}>Continuer vers le paiement</button>}</section>}
+            {step >= 3 && (
+              <fieldset className="checkout-block">
+                <legend>
+                  3. Paiement <Lock />
+                </legend>
+                <div className="pay-options" role="radiogroup" aria-label="Moyen de paiement">
+                  <Payment
+                    icon={<CreditCard />}
+                    label="Carte bancaire"
+                    value="card"
+                    method={method}
+                    setMethod={setMethod}
+                  />
+                  <Payment
+                    icon={<Smartphone />}
+                    label="Wave / PayTech"
+                    value="mobile"
+                    method={method}
+                    setMethod={setMethod}
+                  />
+                  <Payment
+                    icon={<Wallet />}
+                    label="À la livraison"
+                    value="delivery"
+                    method={method}
+                    setMethod={setMethod}
+                  />
+                </div>
+                {method === "card" && (
+                  <div className="fields">
+                    <Field label="Nom sur la carte" required wide />
+                    <Field
+                      label="Numéro de carte"
+                      required
+                      placeholder="0000 0000 0000 0000"
+                      wide
+                    />
+                    <Field label="Expiration" required placeholder="MM/AA" />
+                    <Field label="CVC" required placeholder="123" />
+                  </div>
+                )}
+                {method === "mobile" && (
+                  <div className="fields">
+                    <Field
+                      label="Numéro mobile money"
+                      type="tel"
+                      required
+                      placeholder="+221 ..."
+                      wide
+                    />
+                  </div>
+                )}
+                {method === "delivery" && (
+                  <p className="note">
+                    Paiement en espèces à la réception. Disponible uniquement à Dakar.
+                  </p>
+                )}
+                <button className="btn btn-or btn-block" type="submit" disabled={loading}>
+                  {loading ? "Paiement en cours…" : `Payer ${formatPrice(total)}`}
+                </button>
+              </fieldset>
+            )}
+          </div>
 
-          {step >= 3 && <section className="checkout-step open"><div className="checkout-step-title"><span>03</span><h2>Paiement sécurisé <Lock /></h2></div><div className="payment-options"><Payment icon={<CreditCard />} label="Carte bancaire" value="card" method={method} setMethod={setMethod} /><Payment icon={<Smartphone />} label="Wave / PayTech" value="mobile" method={method} setMethod={setMethod} /><Payment icon={<Wallet />} label="À la livraison" value="delivery" method={method} setMethod={setMethod} /></div>{method === "card" && <div className="checkout-fields"><Field label="Nom sur la carte" required wide /><Field label="Numéro de carte" required placeholder="0000 0000 0000 0000" wide /><Field label="Expiration" required placeholder="MM/AA" /><Field label="CVC" required placeholder="123" /></div>}{method === "mobile" && <Field label="Numéro mobile money" required placeholder="+221 ..." wide />}{method === "delivery" && <p className="delivery-note">Paiement en espèces à la réception. Disponible uniquement à Dakar.</p>}<button className="checkout-pay" type="submit" disabled={loading}>{loading ? "Traitement sécurisé..." : `Payer ${formatPrice(total)}`}<Lock /></button></section>}
-        </div>
-
-        <aside className="checkout-summary"><p>Votre sélection</p><h2>Récapitulatif</h2><div className="checkout-products">{detailed.map((item) => <div key={item.id}><div className="checkout-product-image"><img src={item.product.img} alt={item.product.name} /><b>{item.qty}</b></div><span>{item.product.name}</span><strong>{formatPrice(item.product.price * item.qty)}</strong></div>)}</div><div className="checkout-totals"><div><span>Sous-total</span><strong>{formatPrice(subtotal)}</strong></div><div><span>Livraison</span><strong>{shipping === 0 ? "Offerte" : formatPrice(shipping)}</strong></div><div><span>Total</span><strong>{formatPrice(total)}</strong></div></div></aside>
-      </form>
-    </main>
+          <aside className="summary" aria-label="Récapitulatif">
+            <h2>Récapitulatif</h2>
+            <ul className="summary-lines">
+              {detailed.map((item) => (
+                <li key={item.id}>
+                  <span className="summary-thumb">
+                    <img src={item.product.img} alt="" />
+                    <b>{item.qty}</b>
+                  </span>
+                  <span>{item.product.name}</span>
+                  <strong>{formatPrice(item.product.price * item.qty)}</strong>
+                </li>
+              ))}
+            </ul>
+            <dl className="totals">
+              <div>
+                <dt>Sous-total</dt>
+                <dd>{formatPrice(subtotal)}</dd>
+              </div>
+              <div>
+                <dt>Livraison</dt>
+                <dd>{shipping === 0 ? "Offerte" : formatPrice(shipping)}</dd>
+              </div>
+              <div className="is-total">
+                <dt>Total</dt>
+                <dd>{formatPrice(total)}</dd>
+              </div>
+            </dl>
+            <Link to="/panier" className="link-quiet">
+              Modifier mon panier
+            </Link>
+          </aside>
+        </form>
+      </main>
+    </div>
   );
 }
 
-function Field({ label, value, onChange, type = "text", required, placeholder, wide }: { label: string; value?: string; onChange?: (value: string) => void; type?: string; required?: boolean; placeholder?: string; wide?: boolean }) {
-  return <label className={wide ? "wide" : ""}><span>{label}{required ? " *" : ""}</span><input type={type} value={value} onChange={(event) => onChange?.(event.target.value)} required={required} placeholder={placeholder} /></label>;
+function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+  required,
+  placeholder,
+  wide,
+}: {
+  label: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  wide?: boolean;
+}) {
+  return (
+    <label className={`field ${wide ? "is-wide" : ""}`}>
+      <span>
+        {label}
+        {required ? "" : " (facultatif)"}
+      </span>
+      <input
+        type={type}
+        value={value}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+        required={required}
+        placeholder={placeholder}
+      />
+    </label>
+  );
 }
 
-function Payment({ icon, label, value, method, setMethod }: { icon: React.ReactNode; label: string; value: Method; method: Method; setMethod: (value: Method) => void }) {
-  return <button type="button" className={method === value ? "active" : ""} onClick={() => setMethod(value)}>{icon}<span>{label}</span>{method === value && <Check />}</button>;
+function Payment({
+  icon,
+  label,
+  value,
+  method,
+  setMethod,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: Method;
+  method: Method;
+  setMethod: (value: Method) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={method === value}
+      className="pay-option"
+      onClick={() => setMethod(value)}
+    >
+      {icon}
+      <span>{label}</span>
+      {method === value && <Check className="pay-check" />}
+    </button>
+  );
 }

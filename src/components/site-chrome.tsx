@@ -1,98 +1,191 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Search, ShoppingBag, Heart, User, Menu, X, Instagram, Facebook, ArrowRight } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { useCart } from "@/lib/shop";
 
-export function SiteHeader() {
-  const [open, setOpen] = useState(false);
-  const { count } = useCart();
-  const links = [
-    { to: "/", label: "Accueil" },
-    { to: "/boutique", label: "Boutique" },
-    { to: "/a-propos", label: "Notre maison" },
-    { to: "/contact", label: "Contact" },
-  ] as const;
+/** Carnations, de la plus claire à la plus profonde : la signature visuelle de la maison. */
+export const SHADES = [
+  "#F3D9C6",
+  "#E6BC9C",
+  "#D19E78",
+  "#B47F57",
+  "#966341",
+  "#784B2E",
+  "#5B3620",
+  "#422616",
+];
+
+export function ShadeRibbon({ className = "" }: { className?: string }) {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-[color:var(--cream)]/85 backdrop-blur">
-      <div className="container-x flex items-center justify-between py-4">
-        <button onClick={() => setOpen((v) => !v)} className="md:hidden p-2 -ml-2" aria-label="Menu">
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
+    <div className={`shade-ribbon ${className}`} aria-hidden="true">
+      {SHADES.map((shade) => (
+        <span key={shade} style={{ background: shade }} />
+      ))}
+    </div>
+  );
+}
+
+const NAV = [
+  { to: "/boutique", label: "Boutique" },
+  { to: "/a-propos", label: "La maison" },
+  { to: "/contact", label: "Contact" },
+] as const;
+
+export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(!overlay);
+  const { count } = useCart();
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overlay]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const close = () => setOpen(false);
+
+  return (
+    <>
+      <header
+        className={`site-header ${overlay ? "is-overlay" : ""} ${scrolled ? "is-solid" : ""}`}
+      >
+        <button
+          type="button"
+          className="site-header-menu"
+          onClick={() => setOpen(true)}
+          aria-label="Ouvrir le menu"
+          aria-expanded={open}
+        >
+          <Menu />
         </button>
-        <Link to="/" className="font-serif text-2xl tracking-wide">Houleye</Link>
-        <nav className="hidden md:flex items-center gap-8 text-sm">
-          {links.map((l) => (
-            <Link key={l.to} to={l.to} className="hover:text-[color:var(--gold)] transition-colors">{l.label}</Link>
+        <Link to="/" className="wordmark" aria-label="Houleye, accueil">
+          Houleye
+        </Link>
+        <nav className="site-nav" aria-label="Navigation principale">
+          {NAV.map((item) => (
+            <Link key={item.to} to={item.to} activeProps={{ "aria-current": "page" }}>
+              {item.label}
+            </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3 text-foreground">
-          <button className="p-2 hidden sm:block" aria-label="Recherche"><Search className="size-5" /></button>
-          <Link to="/compte" className="p-2" aria-label="Compte"><User className="size-5" /></Link>
-          <button className="p-2 hidden sm:block" aria-label="Favoris"><Heart className="size-5" /></button>
-          <Link to="/panier" className="relative p-2" aria-label="Panier">
-            <ShoppingBag className="size-5" />
-            {count > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-[color:var(--gold)] text-[10px] text-[color:var(--ink)] rounded-full size-4 flex items-center justify-center font-medium">{count}</span>
-            )}
+        <div className="site-tools">
+          <Link to="/compte" aria-label="Mon compte" className="site-tool">
+            <User />
+          </Link>
+          <Link
+            to="/panier"
+            aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}
+            className="site-tool"
+          >
+            <ShoppingBag />
+            {count > 0 && <b>{count}</b>}
           </Link>
         </div>
-      </div>
+      </header>
+
       {open && (
-        <div className="md:hidden border-t border-border/60 bg-[color:var(--cream)]">
-          <nav className="container-x py-4 flex flex-col gap-3 text-sm">
-            {links.map((l) => (
-              <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="py-1">{l.label}</Link>
+        <div className="site-drawer" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="site-drawer-top">
+            <Link to="/" className="wordmark" onClick={close}>
+              Houleye
+            </Link>
+            <button type="button" onClick={close} aria-label="Fermer le menu">
+              <X />
+            </button>
+          </div>
+          <nav>
+            <Link to="/" onClick={close}>
+              Accueil
+            </Link>
+            {NAV.map((item) => (
+              <Link key={item.to} to={item.to} onClick={close}>
+                {item.label}
+              </Link>
             ))}
+            <Link to="/compte" onClick={close}>
+              Mon compte
+            </Link>
+            <Link to="/panier" onClick={close}>
+              Mon panier{count > 0 ? ` (${count})` : ""}
+            </Link>
           </nav>
+          <p className="site-drawer-note">
+            Livraison à Dakar sous 48 h, partout ailleurs sous 5 jours.
+          </p>
+          <ShadeRibbon />
         </div>
       )}
-    </header>
+    </>
   );
 }
 
 export function SiteFooter() {
+  const [subscribed, setSubscribed] = useState(false);
+  const subscribe = (event: FormEvent) => {
+    event.preventDefault();
+    setSubscribed(true);
+  };
+
   return (
-    <footer className="bg-[color:var(--ink)] text-[color:var(--cream)] mt-24">
-      <div className="container-x py-16 grid md:grid-cols-4 gap-10">
-        <div>
-          <div className="font-serif text-2xl mb-4">Houleye</div>
-          <p className="text-sm text-white/60 leading-relaxed">Maison de beauté premium. Soins, maquillage et parfums conçus avec exigence.</p>
-          <div className="flex gap-3 mt-5">
-            <a className="p-2 border border-white/20 rounded-full hover:border-[color:var(--gold)]" href="#"><Instagram className="size-4" /></a>
-            <a className="p-2 border border-white/20 rounded-full hover:border-[color:var(--gold)]" href="#"><Facebook className="size-4" /></a>
+    <footer className="site-footer">
+      <ShadeRibbon />
+      <div className="site-footer-inner">
+        <div className="site-footer-letter">
+          <h2>Le carnet Houleye</h2>
+          <p>Un courrier par mois : nouveaux soins, rituels de saison et avant-premières.</p>
+          {subscribed ? (
+            <p className="site-footer-done" role="status">
+              Inscription confirmée. Le prochain carnet arrive bientôt.
+            </p>
+          ) : (
+            <form onSubmit={subscribe}>
+              <label htmlFor="footer-email" className="sr-only">
+                Adresse e-mail
+              </label>
+              <input id="footer-email" type="email" required placeholder="Votre adresse e-mail" />
+              <button type="submit">S'inscrire</button>
+            </form>
+          )}
+        </div>
+        <nav className="site-footer-links" aria-label="Pied de page">
+          <div>
+            <h3>Boutique</h3>
+            <Link to="/boutique">Toute la collection</Link>
+            <Link to="/boutique">Soins du visage</Link>
+            <Link to="/boutique">Maquillage</Link>
+            <Link to="/boutique">Parfums</Link>
           </div>
-        </div>
-        <div>
-          <div className="eyebrow mb-4 text-[color:var(--gold)]">Boutique</div>
-          <ul className="space-y-2 text-sm text-white/70">
-            <li><Link to="/boutique">Tous les produits</Link></li>
-            <li><Link to="/boutique">Soins du visage</Link></li>
-            <li><Link to="/boutique">Maquillage</Link></li>
-            <li><Link to="/boutique">Parfums</Link></li>
-          </ul>
-        </div>
-        <div>
-          <div className="eyebrow mb-4 text-[color:var(--gold)]">Maison</div>
-          <ul className="space-y-2 text-sm text-white/70">
-            <li><Link to="/a-propos">Notre histoire</Link></li>
-            <li><Link to="/contact">Contact</Link></li>
-            <li><Link to="/compte">Mon compte</Link></li>
-            <li><Link to="/compte">Programme fidélité</Link></li>
-          </ul>
-        </div>
-        <div>
-          <div className="eyebrow mb-4 text-[color:var(--gold)]">Newsletter</div>
-          <p className="text-sm text-white/70 mb-3">Recevez nos rituels et offres exclusives.</p>
-          <form className="flex gap-2">
-            <input type="email" placeholder="Votre email" className="flex-1 bg-white/5 border border-white/20 px-3 py-2 text-sm focus:outline-none focus:border-[color:var(--gold)]" />
-            <button className="bg-[color:var(--gold)] text-[color:var(--ink)] px-4" aria-label="S'inscrire"><ArrowRight className="size-4" /></button>
-          </form>
-        </div>
+          <div>
+            <h3>Maison</h3>
+            <Link to="/a-propos">Notre histoire</Link>
+            <Link to="/contact">Nous écrire</Link>
+            <Link to="/compte">Mon compte</Link>
+          </div>
+          <div>
+            <h3>Suivre</h3>
+            <a href="#">Instagram</a>
+            <a href="#">TikTok</a>
+            <a href="#">WhatsApp</a>
+          </div>
+        </nav>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-x py-5 text-xs text-white/50 flex flex-wrap justify-between gap-3">
-          <span>© {new Date().getFullYear()} Houleye Beauty Maison. Tous droits réservés.</span>
-          <span>Paiement sécurisé · Livraison soignée · Dakar & international</span>
-        </div>
+      <div className="site-footer-base">
+        <span className="wordmark">Houleye</span>
+        <p>© {new Date().getFullYear()} Houleye Beauty Maison, Dakar</p>
+        <p>Paiement par carte, Wave ou à la livraison</p>
       </div>
     </footer>
   );

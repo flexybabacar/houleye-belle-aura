@@ -12,8 +12,10 @@ import p3 from "@/assets/p3.jpg";
 import p4 from "@/assets/p4.jpg";
 import { useCart } from "@/lib/shop";
 import { HauteBoutique } from "@/components/haute-boutique";
+import { z } from "zod";
 
 export const Route = createFileRoute("/boutique")({
+  validateSearch: z.object({ categorie: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Boutique — Houleye Beauty Maison" },

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Mail, Package } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect } from "react";
 import { useCart } from "@/lib/shop";
+import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export function HauteSuccess({ id }: { id?: string }) {
   const { clear } = useCart();
@@ -11,49 +12,40 @@ export function HauteSuccess({ id }: { id?: string }) {
   }, [clear]);
 
   return (
-    <main className="haute-success">
-      <section className="success-symbol">
-        <div>
+    <div className="page">
+      <SiteHeader />
+      <main className="success">
+        <span className="success-mark">
           <Check />
-        </div>
-        <span>Commande validée</span>
-      </section>
-      <section className="success-copy">
-        <p>Merci pour votre confiance</p>
-        <h1>
-          Votre beauté
-          <br />
-          <em>arrive bientôt.</em>
-        </h1>
+        </span>
+        <h1>Merci, votre commande est confirmée</h1>
         {id && (
-          <div className="success-reference">
-            <span>Référence</span>
-            <strong>{id}</strong>
-          </div>
+          <p className="success-ref">
+            Référence <strong>{id}</strong>
+          </p>
         )}
-        <div className="success-cards">
-          <article>
-            <Mail />
-            <div>
-              <b>Confirmation envoyée</b>
-              <p>Votre facture a été adressée par email.</p>
-            </div>
-          </article>
-          <article>
-            <Package />
-            <div>
-              <b>Préparation soignée</b>
-              <p>Votre commande est emballée à la main sous 24h.</p>
-            </div>
-          </article>
-        </div>
+        <ShadeRibbon />
+        <ol className="success-next">
+          <li>
+            <b>Confirmation</b> Votre facture vient de partir par e-mail.
+          </li>
+          <li>
+            <b>Préparation</b> Votre commande est emballée à la main sous 24 h.
+          </li>
+          <li>
+            <b>Livraison</b> Notre livreur vous appelle avant de passer.
+          </li>
+        </ol>
         <div className="success-actions">
-          <Link to="/boutique">
-            Continuer mes achats <ArrowRight />
+          <Link to="/boutique" className="btn btn-dark">
+            Continuer mes achats
           </Link>
-          <Link to="/compte">Voir mes commandes</Link>
+          <Link to="/compte" className="link-quiet">
+            Suivre ma commande
+          </Link>
         </div>
-      </section>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

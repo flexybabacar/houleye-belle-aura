@@ -1,5 +1,101 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Clock, Mail, MapPin, Menu, Phone, X } from "lucide-react";
+import { Check, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
-export function HauteContact(){const [sent,setSent]=useState(false);const [menu,setMenu]=useState(false);return <main className="haute-contact"><header className="contact-header"><button onClick={()=>setMenu(true)}><Menu/><span>Menu</span></button><Link to="/" className="contact-logo">HOULEYE<span>BEAUTY MAISON</span></Link><Link to="/boutique" className="contact-boutique">Boutique</Link></header>{menu&&<div className="contact-menu"><button onClick={()=>setMenu(false)}><X/></button><p>Navigation</p><nav><Link to="/">Accueil</Link><Link to="/boutique">La boutique</Link><Link to="/a-propos">La maison</Link><Link to="/contact">Contact</Link><Link to="/compte">Mon compte</Link><Link to="/panier">Mon panier</Link></nav></div>}<section className="contact-hero"><p>Nous sommes à votre écoute</p><h1>Parlons<br/><em>beauté.</em></h1><span>Dakar · Sénégal</span></section><section className="contact-layout"><div className="contact-form-wrap"><p>Votre message</p>{sent?<div className="contact-success"><Check/><h2>Message reçu</h2><p>Nous vous répondons sous 24 heures.</p><button onClick={()=>setSent(false)}>Envoyer un autre message</button></div>:<form onSubmit={(event:FormEvent)=>{event.preventDefault();setSent(true)}}><div><label><span>Prénom</span><input required/></label><label><span>Nom</span><input required/></label></div><label><span>Email</span><input type="email" required/></label><label><span>Sujet</span><input required/></label><label><span>Message</span><textarea required rows={5}/></label><button type="submit">Envoyer le message <ArrowRight/></button></form>}</div><aside className="contact-details"><p>Nous retrouver</p><div><MapPin/><span><b>Boutique flagship</b>12 rue des Almadies<br/>Dakar, Sénégal</span></div><div><Mail/><span><b>Email</b>bonjour@houleye.beauty</span></div><div><Phone/><span><b>Téléphone</b>+221 33 000 00 00</span></div><div><Clock/><span><b>Horaires</b>Lun – Sam · 10h – 20h</span></div></aside></section></main>}
+export function HauteContact() {
+  const [sent, setSent] = useState(false);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setSent(true);
+  };
+
+  return (
+    <div className="page">
+      <SiteHeader />
+      <main className="contact">
+        <header className="page-intro">
+          <h1>Parlons beauté</h1>
+          <p>
+            Une question sur une teinte, une commande ou un cadeau ? Nous répondons sous 24 heures.
+          </p>
+        </header>
+
+        <div className="contact-grid">
+          <div className="contact-form">
+            {sent ? (
+              <div className="contact-sent" role="status">
+                <span className="success-mark">
+                  <Check />
+                </span>
+                <h2>Message envoyé</h2>
+                <p>Nous vous répondons sous 24 heures, à l’adresse que vous avez indiquée.</p>
+                <button type="button" className="link-quiet" onClick={() => setSent(false)}>
+                  Écrire un autre message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submit}>
+                <div className="fields">
+                  <label className="field">
+                    <span>Prénom</span>
+                    <input required autoComplete="given-name" />
+                  </label>
+                  <label className="field">
+                    <span>Nom</span>
+                    <input required autoComplete="family-name" />
+                  </label>
+                  <label className="field is-wide">
+                    <span>Adresse e-mail</span>
+                    <input type="email" required autoComplete="email" />
+                  </label>
+                  <label className="field is-wide">
+                    <span>Sujet</span>
+                    <input required />
+                  </label>
+                  <label className="field is-wide">
+                    <span>Message</span>
+                    <textarea required rows={6} />
+                  </label>
+                </div>
+                <button type="submit" className="btn btn-dark">
+                  Envoyer le message
+                </button>
+              </form>
+            )}
+          </div>
+
+          <aside className="contact-info" aria-label="Nos coordonnées">
+            <h2>La boutique</h2>
+            <ul>
+              <li>
+                <MapPin />
+                <span>
+                  12 rue des Almadies
+                  <br />
+                  Dakar, Sénégal
+                </span>
+              </li>
+              <li>
+                <Clock />
+                <span>
+                  Du lundi au samedi
+                  <br />
+                  de 10 h à 20 h
+                </span>
+              </li>
+              <li>
+                <Mail />
+                <a href="mailto:bonjour@houleye.beauty">bonjour@houleye.beauty</a>
+              </li>
+              <li>
+                <Phone />
+                <a href="tel:+221330000000">+221 33 000 00 00</a>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

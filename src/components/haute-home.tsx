@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight, Heart, Menu, Search, ShoppingBag, X, Pause, Play } from "lucide-react";
+import { Check, Pause, Play, ShoppingBag } from "lucide-react";
 import campaignStill from "@/assets/campaign-still.asset.json";
 import campaignFilm from "@/assets/houleye-film.mp4.asset.json";
 import catVisage from "@/assets/cat-visage.jpg";
@@ -8,29 +8,42 @@ import catMakeup from "@/assets/cat-makeup.jpg";
 import catParfum from "@/assets/cat-parfum.jpg";
 import catCorps from "@/assets/cat-corps.jpg";
 import catCheveux from "@/assets/cat-cheveux.jpg";
-import p1 from "@/assets/p1.jpg";
-import p2 from "@/assets/p2.jpg";
-import p3 from "@/assets/p3.jpg";
+import hero from "@/assets/hero.jpg";
+import { PRODUCTS, formatPrice, getProduct, useCart } from "@/lib/shop";
+import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
 
-const categories = [
-  ["01", "Visage", catVisage],
-  ["02", "Maquillage", catMakeup],
-  ["03", "Parfums", catParfum],
-  ["04", "Corps", catCorps],
-  ["05", "Cheveux", catCheveux],
-] as const;
+const universes = [
+  {
+    name: "Visage",
+    category: "Soins du visage",
+    image: catVisage,
+    line: "Sérums, crèmes et masques",
+  },
+  {
+    name: "Maquillage",
+    category: "Maquillage",
+    image: catMakeup,
+    line: "Rouges, gloss et palettes",
+  },
+  {
+    name: "Parfums",
+    category: "Parfums",
+    image: catParfum,
+    line: "Eaux de parfum ambrées et boisées",
+  },
+  { name: "Corps", category: "Soins du corps", image: catCorps, line: "Huiles et laits fondants" },
+  { name: "Cheveux", category: "Cheveux", image: catCheveux, line: "Brumes et sérums brillance" },
+];
 
-const products = [
-  ["Sérum Éclat", "Soin", "48 000", p1],
-  ["Velours Mat", "Maquillage", "22 000", p2],
-  ["Solaire N°7", "Parfum", "65 000", p3],
-] as const;
+const featured = getProduct("1")!;
+const companions = ["2", "3", "8"].map((id) => getProduct(id)!);
 
 export function HauteHome() {
-  const [menu, setMenu] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [added, setAdded] = useState(false);
+  const { add } = useCart();
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -44,138 +57,222 @@ export function HauteHome() {
   }, []);
 
   const toggleVideo = () => {
-    if (!videoEnabled) { setVideoEnabled(true); return; }
+    if (!videoEnabled) {
+      setVideoEnabled(true);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) video.play().catch(() => setPlaying(false));
     else video.pause();
   };
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("is-visible")),
-      { threshold: 0.12 },
-    );
-    document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+  const addFeatured = () => {
+    add(featured.id);
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 2000);
+  };
 
   return (
-    <main className="haute-home campaign-home">
-      <header className="haute-header">
-        <button className="haute-menu-button" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><Menu /><span>Menu</span></button>
-        <Link to="/" className="haute-logo">HOULEYE<span>BEAUTY MAISON</span></Link>
-        <nav className="haute-icons">
-          <button aria-label="Recherche"><Search /></button>
-          <button className="hide-mobile" aria-label="Favoris"><Heart /></button>
-          <Link to="/panier" aria-label="Panier"><ShoppingBag /><b>2</b></Link>
-        </nav>
-      </header>
+    <div className="page home">
+      <SiteHeader overlay />
 
-      {menu && (
-        <div className="haute-menu">
-          <button className="haute-menu-close" onClick={() => setMenu(false)} aria-label="Fermer"><X /></button>
-          <span className="haute-menu-kicker">Navigation</span>
-          <nav>
-            <Link to="/boutique" onClick={() => setMenu(false)}>La boutique</Link>
-            <a href="#univers" onClick={() => setMenu(false)}>L'univers</a>
-            <Link to="/a-propos" onClick={() => setMenu(false)}>La maison</Link>
-            <Link to="/contact" onClick={() => setMenu(false)}>Contact</Link>
-            <Link to="/compte" onClick={() => setMenu(false)}>Mon compte</Link>
-            <Link to="/panier" onClick={() => setMenu(false)}>Mon panier</Link>
-          </nav>
-        </div>
-      )}
-
-      <section className="campaign-hero" aria-label="La collection Houleye">
-        <div className="campaign-media">
-          <img src={campaignStill.url} alt="Flacons dorés et soins sur un socle de pierre, entre soie et reflets d’eau" width={1792} height={1008} fetchPriority="high" />
-          {videoEnabled && (
-            <video ref={videoRef} className="campaign-video" autoPlay muted loop playsInline preload="metadata" poster={campaignStill.url}
-              onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setVideoEnabled(false); }} aria-hidden="true">
-              <source src={campaignFilm.url} type="video/mp4" />
-            </video>
-          )}
-        </div>
-        <div className="campaign-shade" />
-        <div className="campaign-content">
-          <p className="campaign-kicker"><span /> HOULEYE · BEAUTY MAISON</p>
-          <h1>Votre beauté.<br /><em>Une signature.</em></h1>
-          <p className="campaign-description">L’art du soin. Le pouvoir de l’éclat.<br />Découvrez une beauté qui n’appartient qu’à vous.</p>
-          <div className="campaign-actions">
-            <Link to="/boutique" className="campaign-cta">Découvrir la collection <ArrowUpRight /></Link>
-            <a href="#univers" className="campaign-explore">Explorer l’univers <ArrowDown /></a>
+      <main>
+        <section className="hero" aria-label="La collection Houleye">
+          <div className="hero-media">
+            <img
+              src={campaignStill.url}
+              alt="Flacons dorés et soins sur un socle de pierre, entre soie et reflets d’eau"
+              width={1792}
+              height={1008}
+              fetchPriority="high"
+            />
+            {videoEnabled && (
+              <video
+                ref={videoRef}
+                className="hero-video"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster={campaignStill.url}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onError={() => {
+                  setPlaying(false);
+                  setVideoEnabled(false);
+                }}
+                aria-hidden="true"
+              >
+                <source src={campaignFilm.url} type="video/mp4" />
+              </video>
+            )}
           </div>
-        </div>
-        <div className="campaign-footnote"><span>SOINS · MAQUILLAGE · PARFUMS</span><span>LA BEAUTÉ, AUTREMENT.</span></div>
-        <button type="button" className="campaign-play" onClick={toggleVideo} aria-label={playing ? "Mettre la vidéo en pause" : "Lire la vidéo"}>
-          {playing ? <Pause /> : <Play />}<span>{playing ? "Pause" : "Lecture"}</span>
-        </button>
-      </section>
-
-      <div className="haute-marquee"><div>SOINS D'EXCEPTION · MAQUILLAGE · PARFUMS · BEAUTÉ AUTHENTIQUE · LIVRAISON À DAKAR & À L'INTERNATIONAL · </div></div>
-
-      <section id="univers" className="haute-univers">
-        <div className="haute-section-head reveal">
-          <p>01 — L'univers</p>
-          <h2>Tout ce qui vous <em>sublime</em></h2>
-        </div>
-        <div className="haute-category-grid">
-          {categories.map(([number, name, image], index) => (
-            <Link to="/boutique" key={name} className={`haute-category haute-category-${index + 1} reveal`}>
-              <div className="haute-category-media"><img src={image} alt={name} /><span>{number}</span></div>
-              <div className="haute-category-name"><h3>{name}</h3><ArrowUpRight /></div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="haute-products">
-        <div className="haute-section-head reveal">
-          <p>02 — La sélection</p>
-          <h2>Objets de <em>désir</em></h2>
-        </div>
-        <div className="haute-product-grid">
-          {products.map(([name, category, price, image], index) => (
-            <article className="haute-product reveal" key={name}>
-              <Link to="/boutique" className="haute-product-media">
-                <img src={image} alt={name} />
-                <span>0{index + 1}</span>
+          <div className="hero-shade" />
+          <div className="hero-content">
+            <h1>
+              <span className="hero-line">
+                <span>Votre beauté,</span>
+              </span>
+              <span className="hero-line">
+                <span>votre signature.</span>
+              </span>
+            </h1>
+            <p className="hero-lede">
+              Soins, maquillage et parfums choisis à Dakar pour révéler chaque carnation.
+            </p>
+            <div className="hero-actions">
+              <Link to="/boutique" className="btn btn-or">
+                Découvrir la collection
               </Link>
-              <div className="haute-product-info"><p>{category}</p><h3>{name}</h3><strong>{price} FCFA</strong></div>
-            </article>
-          ))}
-        </div>
-        <Link to="/boutique" className="haute-round-link"><span>Voir toute la boutique</span><ArrowUpRight /></Link>
-      </section>
-
-      <section className="haute-manifesto">
-        <div className="haute-manifesto-image reveal"><img src={catVisage} alt="Rituel soin Houleye" /></div>
-        <div className="haute-manifesto-copy reveal">
-          <p>03 — Notre raison d'être</p>
-          <h2>La beauté n'est pas une norme.<br /><em>C'est une signature.</em></h2>
-          <div>
-            <p>Chez Houleye, chaque formule est choisie pour sa qualité, sa sensorialité et sa capacité à révéler ce qui vous rend unique.</p>
-            <Link to="/a-propos" className="haute-text-link">Découvrir notre maison <ArrowUpRight /></Link>
+              <Link to="/a-propos" className="link-quiet">
+                Notre maison
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+          <button
+            type="button"
+            className="hero-play"
+            onClick={toggleVideo}
+            aria-label={playing ? "Mettre la vidéo en pause" : "Lire la vidéo"}
+          >
+            {playing ? <Pause /> : <Play />}
+          </button>
+        </section>
 
-      <footer className="haute-footer">
-        <div className="haute-footer-top">
-          <p>Ne manquez rien</p>
-          <h2>Le carnet <em>Houleye</em></h2>
-          <form onSubmit={(event) => event.preventDefault()}>
-            <input type="email" placeholder="Votre adresse e-mail" aria-label="Votre adresse e-mail" />
-            <button aria-label="S'inscrire"><ArrowUpRight /></button>
-          </form>
-        </div>
-        <div className="haute-footer-bottom">
-          <Link to="/" className="haute-logo">HOULEYE<span>BEAUTY MAISON</span></Link>
-          <p>© 2026 Houleye. Dakar — Sénégal.</p>
-          <div><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">WhatsApp</a></div>
-        </div>
-      </footer>
-    </main>
+        <ShadeRibbon className="is-tall" />
+
+        <section className="universes" id="univers" aria-labelledby="universes-title">
+          <div className="section-head">
+            <h2 id="universes-title">Cinq univers, une même exigence</h2>
+            <p>
+              Chaque produit est testé sur des peaux claires, mates et ébène avant d’entrer dans la
+              boutique.
+            </p>
+          </div>
+          <div className="universe-row">
+            {universes.map((universe) => {
+              const count = PRODUCTS.filter(
+                (product) => product.category === universe.category,
+              ).length;
+              return (
+                <Link
+                  key={universe.name}
+                  to="/boutique"
+                  search={{ categorie: universe.category }}
+                  className="universe"
+                >
+                  <img src={universe.image} alt="" loading="lazy" />
+                  <span className="universe-veil" />
+                  <span className="universe-text">
+                    <strong>{universe.name}</strong>
+                    <span>{universe.line}</span>
+                    <small>
+                      {count} produit{count > 1 ? "s" : ""}
+                    </small>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="selection" aria-labelledby="selection-title">
+          <div className="section-head">
+            <h2 id="selection-title">La sélection du moment</h2>
+            <Link to="/boutique" className="link-quiet">
+              Voir les {PRODUCTS.length} produits
+            </Link>
+          </div>
+          <div className="selection-grid">
+            <article className="feature">
+              <Link to="/produit/$id" params={{ id: featured.id }} className="feature-image">
+                <img src={featured.img} alt={featured.name} loading="lazy" />
+              </Link>
+              <div className="feature-copy">
+                <p className="feature-brand">{featured.brand}</p>
+                <h3>
+                  <Link to="/produit/$id" params={{ id: featured.id }}>
+                    {featured.name}
+                  </Link>
+                </h3>
+                <p className="feature-desc">{featured.description}</p>
+                <p className="feature-price">{formatPrice(featured.price)}</p>
+                <button type="button" className="btn btn-dark" onClick={addFeatured}>
+                  {added ? (
+                    <>
+                      <Check /> Ajouté au panier
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag /> Ajouter au panier
+                    </>
+                  )}
+                </button>
+              </div>
+            </article>
+            <ul className="companions">
+              {companions.map((product) => (
+                <li key={product.id}>
+                  <Link to="/produit/$id" params={{ id: product.id }} className="companion">
+                    <img src={product.img} alt="" loading="lazy" />
+                    <span>
+                      <small>{product.category}</small>
+                      <strong>{product.name}</strong>
+                      <em>{formatPrice(product.price)}</em>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="manifesto" aria-label="Notre maison">
+          <div className="manifesto-image">
+            <img
+              src={hero}
+              alt="Pots de crème et flacons Houleye aux bouchons cuivrés"
+              loading="lazy"
+            />
+          </div>
+          <div className="manifesto-copy">
+            <blockquote>
+              La beauté n’est pas une norme à atteindre. C’est une signature à révéler, sur toutes
+              les peaux, sous tous les soleils.
+            </blockquote>
+            <p>
+              Fondée à Dakar, Houleye sélectionne des formules exigeantes pour leur texture, leur
+              tenue et leur justesse sur les peaux mates et foncées, trop souvent oubliées des
+              grandes maisons.
+            </p>
+            <Link to="/a-propos" className="link-quiet on-dark">
+              Lire notre histoire
+            </Link>
+          </div>
+        </section>
+
+        <section className="promises" aria-label="Nos services">
+          <div>
+            <h3>Livraison soignée</h3>
+            <p>Sous 48 h à Dakar, 5 jours ailleurs. Offerte dès 50 000 FCFA.</p>
+          </div>
+          <div>
+            <h3>Paiement à votre façon</h3>
+            <p>Carte bancaire, Wave, ou en espèces à la livraison à Dakar.</p>
+          </div>
+          <div>
+            <h3>Conseil de teinte</h3>
+            <p>Une hésitation sur une nuance ? Notre équipe vous répond sous 24 h.</p>
+            <Link to="/contact" className="link-quiet">
+              Nous écrire
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
+    </div>
   );
 }
