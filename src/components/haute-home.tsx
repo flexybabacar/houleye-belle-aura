@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Heart, MessageCircle, Palette, Pause, Play, Plus, ShoppingBag } from "lucide-react";
+import { Check, Heart, Palette, Pause, Play, Plus, ShoppingBag } from "lucide-react";
 import campaignStill from "@/assets/campaign-still.asset.json";
 import campaignFilm from "@/assets/houleye-film.mp4.asset.json";
 import catVisage from "@/assets/produit-1.jpg";
@@ -12,13 +12,7 @@ import hero from "@/assets/hero.jpg";
 import { PRODUCTS, formatPrice, getProduct, openCart, useCart } from "@/lib/shop";
 import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
 import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
-import {
-  SHADES,
-  SHADE_NAMES as shadeNames,
-  SHADE_SLUGS,
-  readCarnation,
-  saveCarnation,
-} from "@/lib/shades";
+import { Nuancier } from "@/components/nuancier";
 
 const universes = [
   {
@@ -90,15 +84,8 @@ export function HauteHome() {
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
-  const [shade, setShade] = useState<number | null>(null);
   const [liked, setLiked] = useState<string[]>([]);
-  const [origin, setOrigin] = useState("");
   const { add } = useCart();
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-    setShade(readCarnation());
-  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -137,11 +124,6 @@ export function HauteHome() {
     openCart(ritual.map((item) => item.product.id));
     confirm("ritual");
   };
-
-  const shadeMessage =
-    shade === null
-      ? "Bonjour Houleye, j'aimerais un conseil de teinte."
-      : `Bonjour Houleye, ma carnation est proche de la nuance ${shadeNames[shade]} (${shade + 1} sur 8) de votre nuancier. Quels produits me conseillez-vous ?\n\n${origin}/nuance/${SHADE_SLUGS[shade]}`;
 
   return (
     <div className="page home">
@@ -385,57 +367,7 @@ export function HauteHome() {
           </div>
         </section>
 
-        <section className="finder" aria-labelledby="finder-title">
-          <div className="finder-copy">
-            <h2 id="finder-title">Trouvez votre nuance</h2>
-            <p>
-              Touchez la teinte la plus proche de votre peau. Nous vous répondons sur WhatsApp avec
-              les soins et les teintes qui lui vont le mieux.
-            </p>
-          </div>
-          <div className="finder-swatches" role="radiogroup" aria-label="Nuancier de carnations">
-            {SHADES.map((color, index) => (
-              <button
-                key={color}
-                type="button"
-                role="radio"
-                aria-checked={shade === index}
-                className="swatch"
-                style={{ background: color }}
-                onClick={() => {
-                  setShade(index);
-                  saveCarnation(index);
-                }}
-              >
-                <span>{shadeNames[index]}</span>
-              </button>
-            ))}
-          </div>
-          <div className="finder-result" aria-live="polite">
-            <p>
-              {shade === null ? (
-                "Aucune nuance choisie pour l’instant."
-              ) : (
-                <>
-                  Votre nuance : <strong>{shadeNames[shade]}</strong>
-                </>
-              )}
-            </p>
-            <a
-              href={whatsappLink(shadeMessage)}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-or"
-            >
-              <MessageCircle /> Recevoir mes conseils sur WhatsApp
-            </a>
-            {shade !== null && (
-              <Link to="/produit/$id" params={{ id: "20" }} className="link-quiet">
-                Voir le fond de teint en nuance {shadeNames[shade]}
-              </Link>
-            )}
-          </div>
-        </section>
+        <Nuancier />
 
         <section className="shelf" aria-labelledby="shelf-title">
           <div className="section-head">

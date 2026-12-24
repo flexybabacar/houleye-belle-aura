@@ -12,14 +12,14 @@ import {
 } from "lucide-react";
 import { formatPrice, getProduct, PRODUCTS, useCart } from "@/lib/shop";
 import { detailsFor } from "@/lib/product-details";
-import { readCarnation, saveCarnation, SHADE_NAMES } from "@/lib/shades";
+import { readCarnation, saveCarnation, SHADE_NAMES, SHADE_SLUGS } from "@/lib/shades";
 import { ShadePicker } from "@/components/shade-picker";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { PaymentMarks } from "@/components/payment-marks";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { whatsappOrderLink } from "@/lib/whatsapp-order";
 
-export function HauteProduct({ id }: { id: string }) {
+export function HauteProduct({ id, nuance }: { id: string; nuance?: string }) {
   const product = getProduct(id);
   const [qty, setQty] = useState(1);
   const [liked, setLiked] = useState(false);
@@ -40,14 +40,16 @@ export function HauteProduct({ id }: { id: string }) {
     setVariant(null);
     setShadeError(false);
     setFromNuancier(false);
-    const stored = readCarnation();
+    // Une nuance passée dans le lien (depuis le nuancier) prime sur celle enregistrée.
+    const linked = nuance ? SHADE_SLUGS.indexOf(nuance) : -1;
+    const stored = linked >= 0 ? linked : readCarnation();
     setCarnation(stored);
     const current = getProduct(id);
     if (stored !== null && current?.variantLabel === "Nuance") {
       setVariant(SHADE_NAMES[stored]);
       setFromNuancier(true);
     }
-  }, [id]);
+  }, [id, nuance]);
 
   if (!product) {
     return (

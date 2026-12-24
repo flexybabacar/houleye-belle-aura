@@ -4,8 +4,10 @@ import { Star, Heart, Truck, ShieldCheck, RotateCcw, Minus, Plus, Check } from "
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { PRODUCTS, getProduct, formatPrice, useCart } from "@/lib/shop";
 import { HauteProduct } from "@/components/haute-product";
+import { z } from "zod";
 
 export const Route = createFileRoute("/produit/$id")({
+  validateSearch: z.object({ nuance: z.string().optional() }),
   head: ({ params }) => {
     const p = getProduct(params.id);
     return {
@@ -19,7 +21,8 @@ export const Route = createFileRoute("/produit/$id")({
   },
   component: () => {
     const { id } = useParams({ from: "/produit/$id" });
-    return <HauteProduct id={id} />;
+    const { nuance } = Route.useSearch();
+    return <HauteProduct id={id} nuance={nuance} />;
   },
 });
 
