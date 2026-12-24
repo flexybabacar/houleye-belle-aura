@@ -24,6 +24,7 @@ import { PRODUCTS, formatPrice, getProduct, openCart, useCart } from "@/lib/shop
 import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
 import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Nuancier } from "@/components/nuancier";
+import { useAutoSlide } from "@/lib/use-auto-slide";
 
 const universes = [
   {
@@ -108,6 +109,13 @@ export function HauteHome() {
   const [spotlightState, setSpotlightState] = useState<"idle" | "armed" | "in">("idle");
   const shelfRef = useRef<HTMLUListElement>(null);
   const [shelfEdges, setShelfEdges] = useState({ start: true, end: false });
+  const universeRef = useRef<HTMLDivElement>(null);
+  const menRef = useRef<HTMLUListElement>(null);
+
+  // Sur téléphone, les rangées de produits défilent seules.
+  useAutoSlide(universeRef, { interval: 3200 });
+  useAutoSlide(shelfRef);
+  useAutoSlide(menRef, { interval: 3000 });
 
   // L'unique apparition orchestrée de la page : la pièce maîtresse se pose à l'arrivée.
   useEffect(() => {
@@ -277,7 +285,7 @@ export function HauteHome() {
               boutique.
             </p>
           </div>
-          <div className="universe-row">
+          <div className="universe-row" ref={universeRef}>
             {universes.map((universe) => {
               const count = PRODUCTS.filter(
                 (product) => product.category === universe.category,
@@ -302,6 +310,7 @@ export function HauteHome() {
               );
             })}
           </div>
+          <span className="slide-track" aria-hidden="true" />
         </section>
 
         <section
@@ -529,6 +538,7 @@ export function HauteHome() {
               );
             })}
           </ul>
+          <span className="slide-track" aria-hidden="true" />
         </section>
 
         <section className="men" aria-labelledby="men-title">
@@ -543,7 +553,7 @@ export function HauteHome() {
                 Découvrir la gamme homme
               </Link>
             </div>
-            <ul className="men-row">
+            <ul className="men-row" ref={menRef}>
               {menPicks.map((product) => (
                 <li key={product.id}>
                   <Link to="/produit/$id" params={{ id: product.id }} className="men-item">
@@ -557,6 +567,7 @@ export function HauteHome() {
                 </li>
               ))}
             </ul>
+            <span className="slide-track" aria-hidden="true" />
           </div>
         </section>
 
