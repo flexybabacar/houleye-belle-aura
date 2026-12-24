@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Heart, Palette, Pause, Play, Plus, ShoppingBag } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Palette,
+  Pause,
+  Play,
+  Plus,
+  ShoppingBag,
+} from "lucide-react";
 import campaignStill from "@/assets/campaign-still.asset.json";
 import campaignFilm from "@/assets/houleye-film.mp4.asset.json";
 import catVisage from "@/assets/produit-1.jpg";
@@ -8,7 +18,8 @@ import catMakeup from "@/assets/produit-6.jpg";
 import catParfum from "@/assets/produit-3.jpg";
 import catCorps from "@/assets/produit-5.jpg";
 import catCheveux from "@/assets/produit-7.jpg";
-import hero from "@/assets/hero.jpg";
+import campagneSerum from "@/assets/campagne-serum.jpg";
+import campagneBissap from "@/assets/campagne-bissap.jpg";
 import { PRODUCTS, formatPrice, getProduct, openCart, useCart } from "@/lib/shop";
 import { PHONE_DISPLAY, whatsappLink } from "@/lib/contact";
 import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -38,7 +49,11 @@ const universes = [
 ];
 
 const featured = getProduct("1")!;
-const companions = ["2", "3", "8"].map((id) => getProduct(id)!);
+/* Le nom en deux lignes pour l'apparition : « Sérum » / « Éclat Or ». */
+const featuredLines = [
+  featured.name.split(" ")[0],
+  featured.name.split(" ").slice(1).join(" "),
+].filter(Boolean);
 
 const ritual = [
   {
@@ -52,9 +67,12 @@ const ritual = [
 ].map((item) => ({ ...item, product: getProduct(item.id)! }));
 const ritualTotal = ritual.reduce((sum, item) => sum + item.product.price, 0);
 
-const shelf = PRODUCTS.filter(
-  (product) => product.tag && product.id !== featured.id && product.audience !== "homme",
-);
+const shelf = [
+  ...PRODUCTS.filter(
+    (product) => product.tag && product.id !== featured.id && product.audience !== "homme",
+  ),
+  ...["2", "3", "8"].map((id) => getProduct(id)!),
+].filter((product, index, list) => list.findIndex((item) => item.id === product.id) === index);
 
 const menPicks = ["13", "17", "14", "15"].map((id) => getProduct(id)!);
 const menCount = PRODUCTS.filter((product) => product.audience === "homme").length;
@@ -86,6 +104,50 @@ export function HauteHome() {
   const [flash, setFlash] = useState<string | null>(null);
   const [liked, setLiked] = useState<string[]>([]);
   const { add } = useCart();
+  const spotlightRef = useRef<HTMLElement>(null);
+  const [spotlightState, setSpotlightState] = useState<"idle" | "armed" | "in">("idle");
+  const shelfRef = useRef<HTMLUListElement>(null);
+  const [shelfEdges, setShelfEdges] = useState({ start: true, end: false });
+
+  // L'unique apparition orchestrée de la page : la pièce maîtresse se pose à l'arrivée.
+  useEffect(() => {
+    const section = spotlightRef.current;
+    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (section.getBoundingClientRect().top < window.innerHeight * 0.8) return;
+    setSpotlightState("armed");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setSpotlightState("in");
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  const updateShelfEdges = () => {
+    const row = shelfRef.current;
+    if (!row) return;
+    setShelfEdges({
+      start: row.scrollLeft < 8,
+      end: row.scrollLeft + row.clientWidth > row.scrollWidth - 8,
+    });
+  };
+
+  useEffect(() => {
+    updateShelfEdges();
+    window.addEventListener("resize", updateShelfEdges);
+    return () => window.removeEventListener("resize", updateShelfEdges);
+  }, []);
+
+  const scrollShelf = (direction: 1 | -1) => {
+    const row = shelfRef.current;
+    if (!row) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
+  };
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -242,27 +304,37 @@ export function HauteHome() {
           </div>
         </section>
 
-        <section className="selection" aria-labelledby="selection-title">
-          <div className="section-head">
-            <h2 id="selection-title">La sélection du moment</h2>
-            <Link to="/boutique" className="link-quiet">
-              Voir les {PRODUCTS.length} produits
-            </Link>
+        <section
+          ref={spotlightRef}
+          className={`spotlight ${spotlightState === "idle" ? "" : `is-${spotlightState}`}`}
+          aria-labelledby="spotlight-title"
+        >
+          <div className="spotlight-media">
+            <img
+              src={campagneSerum}
+              alt="Le Sérum Éclat Or sur un socle de travertin, dans la lumière du matin"
+              width={1920}
+              height={1920}
+              loading="lazy"
+            />
           </div>
-          <div className="selection-grid">
-            <article className="feature">
-              <Link to="/produit/$id" params={{ id: featured.id }} className="feature-image">
-                <img src={featured.img} alt={featured.name} loading="lazy" />
-              </Link>
-              <div className="feature-copy">
-                <p className="feature-brand">{featured.brand}</p>
-                <h3>
-                  <Link to="/produit/$id" params={{ id: featured.id }}>
-                    {featured.name}
-                  </Link>
-                </h3>
-                <p className="feature-desc">{featured.description}</p>
-                <p className="feature-price">{formatPrice(featured.price)}</p>
+          <div className="spotlight-inner">
+            <div className="spotlight-copy">
+              <p className="spotlight-brand">{featured.brand}</p>
+              <h2 id="spotlight-title">
+                {featuredLines.map((line, index) => (
+                  <span
+                    key={line}
+                    className="spotlight-line"
+                    style={{ "--i": index } as React.CSSProperties}
+                  >
+                    <span>{line}</span>
+                  </span>
+                ))}
+              </h2>
+              <p className="spotlight-desc">{featured.description}</p>
+              <div className="spotlight-actions">
+                <p className="spotlight-price">{formatPrice(featured.price)}</p>
                 <button type="button" className="btn btn-dark" onClick={() => addOne(featured.id)}>
                   {flash === featured.id ? (
                     <>
@@ -274,32 +346,41 @@ export function HauteHome() {
                     </>
                   )}
                 </button>
+                <Link to="/produit/$id" params={{ id: featured.id }} className="link-quiet">
+                  Voir le produit
+                </Link>
               </div>
-            </article>
-            <ul className="companions">
-              {companions.map((product) => (
-                <li key={product.id}>
-                  <Link to="/produit/$id" params={{ id: product.id }} className="companion">
-                    <img src={product.img} alt="" loading="lazy" />
-                    <span>
-                      <small>{product.category}</small>
-                      <strong>{product.name}</strong>
-                      <em>{formatPrice(product.price)}</em>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            </div>
           </div>
         </section>
 
         <section className="ritual" aria-labelledby="ritual-title">
           <div className="ritual-inner">
-            <div className="section-head">
-              <h2 id="ritual-title">Le rituel du soir</h2>
-              <p>
-                Quatre gestes, dans cet ordre, pour une peau reposée au réveil. Comptez dix minutes.
-              </p>
+            <div className="ritual-aside">
+              <div className="ritual-head">
+                <h2 id="ritual-title">Le rituel du soir</h2>
+                <p>
+                  Quatre gestes, dans cet ordre, pour une peau reposée au réveil. Comptez dix
+                  minutes.
+                </p>
+              </div>
+              <div className="ritual-total">
+                <p>
+                  Le rituel complet <strong>{formatPrice(ritualTotal)}</strong>
+                  <span>La livraison est offerte.</span>
+                </p>
+                <button type="button" className="btn btn-dark" onClick={addRitual}>
+                  {flash === "ritual" ? (
+                    <>
+                      <Check /> Rituel ajouté au panier
+                    </>
+                  ) : (
+                    <>
+                      <Plus /> Ajouter les 4 soins au panier
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
             <ol className="ritual-steps">
               {ritual.map((item, index) => (
@@ -323,34 +404,18 @@ export function HauteHome() {
                 </li>
               ))}
             </ol>
-            <div className="ritual-total">
-              <p>
-                Le rituel complet <strong>{formatPrice(ritualTotal)}</strong>
-                <span>La livraison est offerte.</span>
-              </p>
-              <button type="button" className="btn btn-dark" onClick={addRitual}>
-                {flash === "ritual" ? (
-                  <>
-                    <Check /> Rituel ajouté au panier
-                  </>
-                ) : (
-                  <>
-                    <Plus /> Ajouter les 4 soins au panier
-                  </>
-                )}
-              </button>
-            </div>
           </div>
         </section>
 
         <section className="manifesto" aria-label="Notre maison">
-          <div className="manifesto-image">
-            <img
-              src={hero}
-              alt="Pots de crème et flacons Houleye aux bouchons cuivrés"
-              loading="lazy"
-            />
-          </div>
+          <img
+            className="manifesto-image"
+            src={campagneBissap}
+            alt="Fleurs de bissap séchées, beurre de karité et flacon ambré sur une pierre sombre"
+            width={1920}
+            height={1920}
+            loading="lazy"
+          />
           <div className="manifesto-copy">
             <blockquote>
               La beauté n’est pas une norme à atteindre. C’est une signature à révéler, sur toutes
@@ -370,13 +435,33 @@ export function HauteHome() {
         <Nuancier />
 
         <section className="shelf" aria-labelledby="shelf-title">
-          <div className="section-head">
+          <div className="shelf-head">
             <h2 id="shelf-title">Nouveautés et offres</h2>
-            <Link to="/boutique" className="link-quiet">
-              Toute la boutique
-            </Link>
+            <div className="shelf-controls">
+              <Link to="/boutique" className="link-quiet">
+                Toute la boutique
+              </Link>
+              <button
+                type="button"
+                className="shelf-arrow"
+                onClick={() => scrollShelf(-1)}
+                disabled={shelfEdges.start}
+                aria-label="Produits précédents"
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                type="button"
+                className="shelf-arrow"
+                onClick={() => scrollShelf(1)}
+                disabled={shelfEdges.end}
+                aria-label="Produits suivants"
+              >
+                <ChevronRight />
+              </button>
+            </div>
           </div>
-          <ul className="shelf-row">
+          <ul className="shelf-row" ref={shelfRef} onScroll={updateShelfEdges}>
             {shelf.map((product) => {
               const isLiked = liked.includes(product.id);
               return (
