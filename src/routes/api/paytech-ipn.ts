@@ -1,28 +1,62 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { alertWhatsApp, orderAlert, STATUS, updateOrderStatus } from "@/lib/orders";
+import { isAuthenticIpn, type PaytechCustomField } from "@/lib/paytech";
 
+async function readPayload(request: Request): Promise<Record<string, unknown>> {
+  const contentType = request.headers.get("content-type") || "";
+  try {
+    if (contentType.includes("application/json")) return await request.json();
+    return Object.fromEntries((await request.formData()).entries());
+  } catch {
+    return {};
+  }
+}
+
+function parseCustomField(value: unknown): PaytechCustomField | null {
+  if (typeof value !== "string") return null;
+  try {
+    return JSON.parse(value) as PaytechCustomField;
+  } catch {
+    return null;
+  }
+}
+
+/** Notification de paiement envoyée par PayTech : met le tableur à jour et prévient la maison. */
 export const Route = createFileRoute("/api/paytech-ipn")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let payload: unknown;
-        const contentType = request.headers.get("content-type") || "";
+        const payload = await readPayload(request);
 
-        try {
-          if (contentType.includes("application/json")) {
-            payload = await request.json();
-          } else {
-            const form = await request.formData();
-            payload = Object.fromEntries(form.entries());
-          }
-        } catch {
-          payload = await request.text().catch(() => "");
+        if (!(await isAuthenticIpn(payload))) {
+          console.warn("IPN PayTech rejetée : signature invalide.");
+          return new Response("Signature invalide", { status: 403 });
         }
 
-        console.info("PayTech IPN", payload);
+        const reference = String(payload.ref_command ?? "");
+        const event = String(payload.type_event ?? "");
+        const paymentMethod = String(payload.payment_method ?? "PayTech");
+        const custom = parseCustomField(payload.custom_field);
 
-        // Le paiement confirmé doit être vérifié avant toute mise à jour de stock/commande.
-        // Cette base permet de confirmer la commande uniquement après vérification serveur du statut PayTech.
-        return Response.json({ received: true });
+        if (event === "sale_complete") {
+          await updateOrderStatus(reference, STATUS.paid, paymentMethod);
+          if (custom) {
+            await alertWhatsApp(
+              orderAlert(`Paiement reçu (${paymentMethod})`, {
+                id: reference,
+                customer: custom.customer,
+                lines: custom.lines.map((line) => ({ ...line, id: "", unitPrice: 0, total: 0 })),
+                total: Number(payload.item_price) || custom.total,
+              }),
+            );
+          } else {
+            await alertWhatsApp(`Paiement reçu (${paymentMethod}) : ${reference}`);
+          }
+        } else if (event === "sale_canceled") {
+          await updateOrderStatus(reference, STATUS.canceled, paymentMethod);
+        }
+
+        return new Response("OK");
       },
       GET: async () => Response.json({ endpoint: "PayTech IPN" }),
     },

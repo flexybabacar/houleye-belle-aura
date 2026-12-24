@@ -5,7 +5,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { HauteSuccess } from "@/components/haute-success";
 
 export const Route = createFileRoute("/checkout-success")({
-  validateSearch: z.object({ id: z.string().optional() }),
+  validateSearch: z.object({ id: z.string().optional(), provider: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Commande confirmée — Houleye" },
@@ -13,8 +13,8 @@ export const Route = createFileRoute("/checkout-success")({
     ],
   }),
   component: () => {
-    const { id } = Route.useSearch();
-    return <HauteSuccess id={id} />;
+    const { id, provider } = Route.useSearch();
+    return <HauteSuccess id={id} paidOnline={provider === "paytech"} />;
   },
 });
 

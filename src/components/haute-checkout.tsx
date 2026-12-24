@@ -4,6 +4,8 @@ import { Check, Lock, Wallet } from "lucide-react";
 import { formatPrice, shippingFor, useCart } from "@/lib/shop";
 import { OrderHelp } from "@/components/order-help";
 import { PaymentMarks } from "@/components/payment-marks";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
+import { whatsappOrderLink } from "@/lib/whatsapp-order";
 import { SiteHeader } from "@/components/site-chrome";
 
 type Method = "online" | "delivery";
@@ -14,6 +16,7 @@ export function HauteCheckout() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [method, setMethod] = useState<Method>("online");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [contact, setContact] = useState({
     email: "",
     firstName: "",
@@ -44,54 +47,45 @@ export function HauteCheckout() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setLoading(true);
-    const id = `HLY-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    setError(null);
 
-    if (method === "online") {
-      try {
-        const response = await fetch("/api/paytech", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: total,
-            reference: id,
-            email: contact.email,
-            customerName: `${contact.firstName} ${contact.lastName}`.trim(),
-            phone: contact.phone,
-            items: detailed.map((item) => ({
-              id: item.id,
-              name: item.variant ? `${item.product.name} (${item.variant})` : item.product.name,
-              quantity: item.qty,
-              price: item.product.price,
-            })),
-          }),
-        });
-        const data = await response.json();
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method,
+          customer: contact,
+          items: detailed.map((item) => ({ id: item.id, qty: item.qty, variant: item.variant })),
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        id?: string;
+        total?: number;
+        redirectUrl?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.id) {
+        throw new Error(data.error || "Votre commande n’a pas pu être transmise.");
+      }
 
-        if (!response.ok || !data.redirectUrl) {
-          throw new Error(data.error || "Impossible d'ouvrir PayTech.");
-        }
-
-        localStorage.setItem(
-          "houleye-last-order",
-          JSON.stringify({ id, total, method: "paytech", email: contact.email }),
-        );
+      localStorage.setItem(
+        "houleye-last-order",
+        JSON.stringify({ id: data.id, total: data.total, method }),
+      );
+      if (method === "online" && data.redirectUrl) {
         window.location.assign(data.redirectUrl);
         return;
-      } catch (error) {
-        console.error(error);
-        setLoading(false);
-        window.alert(
-          error instanceof Error ? error.message : "Le paiement PayTech est indisponible.",
-        );
-        return;
       }
-    }
-
-    window.setTimeout(() => {
-      localStorage.setItem("houleye-last-order", JSON.stringify({ id, total, method }));
       clear();
-      navigate({ to: "/checkout-success", search: { id } });
-    }, 1600);
+      navigate({ to: "/checkout-success", search: { id: data.id } });
+    } catch (failure) {
+      console.error(failure);
+      setLoading(false);
+      setError(
+        failure instanceof Error ? failure.message : "Votre commande n’a pas pu être transmise.",
+      );
+    }
   };
 
   const steps = ["Coordonnées", "Livraison", "Paiement"];
@@ -216,6 +210,23 @@ export function HauteCheckout() {
                     </span>
                   </Payment>
                 </div>
+                {error && (
+                  <div className="checkout-error" role="alert">
+                    <p>{error}</p>
+                    <p>
+                      Rien n’est perdu : envoyez-nous la commande sur WhatsApp, nous la prenons en
+                      charge tout de suite.
+                    </p>
+                    <a
+                      className="btn btn-wa"
+                      href={whatsappOrderLink(detailed)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <WhatsAppIcon className="wa-mark" /> Commander sur WhatsApp
+                    </a>
+                  </div>
+                )}
                 <button className="btn btn-or btn-block" type="submit" disabled={loading}>
                   {loading
                     ? method === "online"
