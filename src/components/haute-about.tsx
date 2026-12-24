@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import hero from "@/assets/hero.jpg";
-import catVisage from "@/assets/cat-visage.jpg";
+import catVisage from "@/assets/produit-1.jpg";
 import { ShadeRibbon, SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 const commitments = [

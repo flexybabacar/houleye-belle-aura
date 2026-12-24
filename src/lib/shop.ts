@@ -1,13 +1,16 @@
 import { useEffect, useState, useCallback } from "react";
-import catVisage from "@/assets/cat-visage.jpg";
-import catMakeup from "@/assets/cat-makeup.jpg";
-import catParfum from "@/assets/cat-parfum.jpg";
-import catCorps from "@/assets/cat-corps.jpg";
-import catCheveux from "@/assets/cat-cheveux.jpg";
-import p1 from "@/assets/p1.jpg";
-import p2 from "@/assets/p2.jpg";
-import p3 from "@/assets/p3.jpg";
-import p4 from "@/assets/p4.jpg";
+import produit1 from "@/assets/produit-1.jpg";
+import produit2 from "@/assets/produit-2.jpg";
+import produit3 from "@/assets/produit-3.jpg";
+import produit4 from "@/assets/produit-4.jpg";
+import produit5 from "@/assets/produit-5.jpg";
+import produit6 from "@/assets/produit-6.jpg";
+import produit7 from "@/assets/produit-7.jpg";
+import produit8 from "@/assets/produit-8.jpg";
+import produit9 from "@/assets/produit-9.jpg";
+import produit10 from "@/assets/produit-10.jpg";
+import produit11 from "@/assets/produit-11.jpg";
+import produit12 from "@/assets/produit-12.jpg";
 import homme1 from "@/assets/homme-1.jpg";
 import homme2 from "@/assets/homme-2.jpg";
 import homme3 from "@/assets/homme-3.jpg";
@@ -55,7 +58,7 @@ export const PRODUCTS: Product[] = [
     name: "Sérum Éclat Or",
     category: "Soins du visage",
     price: 48000,
-    img: p1,
+    img: produit1,
     tag: "Nouveau",
     rating: 5,
     brand: "Houleye Signature",
@@ -68,7 +71,7 @@ export const PRODUCTS: Product[] = [
     name: "Rouge Velours Mat",
     category: "Maquillage",
     price: 22000,
-    img: p2,
+    img: produit2,
     tag: "Best-seller",
     rating: 5,
     brand: "Houleye",
@@ -89,7 +92,7 @@ export const PRODUCTS: Product[] = [
     name: "Eau de Parfum Solaire",
     category: "Parfums",
     price: 65000,
-    img: p3,
+    img: produit3,
     rating: 4,
     brand: "Maison Houleye",
     description:
@@ -102,7 +105,7 @@ export const PRODUCTS: Product[] = [
     category: "Soins du visage",
     price: 39000,
     oldPrice: 49000,
-    img: p4,
+    img: produit4,
     tag: "-20%",
     rating: 5,
     brand: "Houleye Signature",
@@ -115,7 +118,7 @@ export const PRODUCTS: Product[] = [
     name: "Huile Précieuse Corps",
     category: "Soins du corps",
     price: 28000,
-    img: catCorps,
+    img: produit5,
     rating: 4,
     brand: "Houleye",
     description:
@@ -127,7 +130,7 @@ export const PRODUCTS: Product[] = [
     name: "Palette Désert Doré",
     category: "Maquillage",
     price: 42000,
-    img: catMakeup,
+    img: produit6,
     tag: "Édition limitée",
     rating: 5,
     brand: "Houleye",
@@ -140,7 +143,7 @@ export const PRODUCTS: Product[] = [
     name: "Brume Capillaire Soyeuse",
     category: "Cheveux",
     price: 19000,
-    img: catCheveux,
+    img: produit7,
     rating: 4,
     brand: "Houleye",
     description: "Une brume légère qui parfume, démêle et apporte brillance aux cheveux.",
@@ -151,7 +154,7 @@ export const PRODUCTS: Product[] = [
     name: "Parfum Bois de Nuit",
     category: "Parfums",
     price: 78000,
-    img: catParfum,
+    img: produit8,
     tag: "Nouveau",
     rating: 5,
     brand: "Maison Houleye",
@@ -163,7 +166,7 @@ export const PRODUCTS: Product[] = [
     name: "Masque Hydratant Rose",
     category: "Soins du visage",
     price: 24000,
-    img: catVisage,
+    img: produit9,
     rating: 4,
     brand: "Houleye",
     description: "Un masque-confort à la rose de Damas pour réhydrater et apaiser en 10 minutes.",
@@ -174,7 +177,7 @@ export const PRODUCTS: Product[] = [
     name: "Gloss Miel Cuivré",
     category: "Maquillage",
     price: 16000,
-    img: p2,
+    img: produit10,
     rating: 4,
     brand: "Houleye",
     description: "Un gloss non-collant aux reflets miel-cuivré, infusé d'huile de jojoba.",
@@ -192,7 +195,7 @@ export const PRODUCTS: Product[] = [
     category: "Soins du corps",
     price: 21000,
     oldPrice: 25000,
-    img: catCorps,
+    img: produit11,
     tag: "-15%",
     rating: 5,
     brand: "Houleye",
@@ -204,7 +207,7 @@ export const PRODUCTS: Product[] = [
     name: "Sérum Cheveux Brillance",
     category: "Cheveux",
     price: 23000,
-    img: catCheveux,
+    img: produit12,
     rating: 4,
     brand: "Houleye Signature",
     description:

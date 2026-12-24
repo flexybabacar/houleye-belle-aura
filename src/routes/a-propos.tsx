@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Sparkles, Leaf, Heart, Award } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import hero from "@/assets/hero.jpg";
-import catVisage from "@/assets/cat-visage.jpg";
+import catVisage from "@/assets/produit-1.jpg";
 import { HauteAbout } from "@/components/haute-about";
 
 export const Route = createFileRoute("/a-propos")({
